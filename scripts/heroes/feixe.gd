@@ -31,6 +31,7 @@ var _laser_on: Dictionary = {}
 ## Força mostrada (0 a 1): largura e brilho acompanham o dano.
 var _laser_power: float = 0.0
 var _laser_fx: FeixeFX
+var _laser_snd: AudioStreamPlayer3D
 ## Foco Óptico: alvo, acertos seguidos e se está completo.
 var _focus_target: Actor = null
 var _focus_stacks: int = 0
@@ -299,6 +300,7 @@ func optic_shot() -> bool:
 			var n := _focus_stacks + 1
 			_set_focus(mini(n, s.focus_hits), n >= s.focus_hits)
 		FeixeFX.shot(from, to, charged and not blocked, false)
+	sfx("feixe_disparo_forte" if charged else "feixe_disparo", -1.0 if charged else -5.0)
 	if lenses != null:
 		lenses.flash(0.7 if charged else 0.3)
 	_anim("Spell_Simple_Shoot", 2.0)
@@ -321,6 +323,7 @@ func start_laser(ai_limit: float) -> bool:
 	move_multiplier = _fb().laser_move_multiplier
 	var from := _muzzle()
 	_laser_fx = FeixeFX.beam(self)
+	_laser_snd = Sfx.loop("feixe_laser_loop", self, -6.0)
 	_laser_fx.update_beam(from, from + facing * 0.1, global_position, 0.05, 0.0)
 	FeixeFX.star(from, 0.9, 0.15)
 	_temple_target = 1.0
@@ -331,6 +334,8 @@ func stop_laser() -> void:
 	if not _laser_active:
 		return
 	_laser_active = false
+	Sfx.stop_loop(_laser_snd)
+	_laser_snd = null
 	move_multiplier = 1.0
 	_laser_on.clear()
 	if is_instance_valid(_laser_fx):
@@ -442,6 +447,7 @@ func repulsion_pulse() -> bool:
 	var s := _fb()
 	start_cooldown("e", s.e_cooldown)
 	ability_lock = 0.25
+	sfx("feixe_ruptura", -2.0)
 	var from := _muzzle()
 	FeixeFX.cone(self, from, facing, s.pulse_range, s.pulse_arc_degrees)
 	if lenses != null:
@@ -536,6 +542,8 @@ func _tick_charge(delta: float) -> void:
 	if lenses != null:
 		lenses.flash(1.0)
 	FeixeFX.star(_muzzle(), 2.6, 0.3)
+	# Sem som na carga: entra direto no raio.
+	sfx("feixe_aniquilacao")
 	_sweep_fx = FeixeFX.sweep(self, s.blast_radius, _mark_fx)
 
 
@@ -573,7 +581,7 @@ func _tick_sweep(delta: float) -> void:
 			if not Game.raycast_world(from, c).is_empty():
 				continue # atrás de parede
 			d.y = 0.0
-			deal_damage(enemy, s.blast_damage, {"strength": Impact.SPECIAL, "ability": true, "dir": d, "color": Color(1, 0.3, 0.3)})
+			deal_damage(enemy, s.blast_damage, {"strength": Impact.SPECIAL, "ability": true, "dir": d, "color": Color(1, 0.3, 0.3), "no_hit_sfx": true})
 			FeixeFX.sweep_hit(c, d.normalized())
 	if k >= 1.0:
 		_end_sweep()

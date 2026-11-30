@@ -95,6 +95,7 @@ func interact(_hero: Hero) -> void:
 	opened = true
 	Game.chests_opened += 1
 	open_lid(true)
+	Sfx.play("bau", global_position + Vector3(0, 0.6, 0), -3.0)
 	var kind := "raro" if rare else ("final" if final_chest else "comum")
 	Game.message("Baú %s aberto (%d/%d)" % [kind, Game.chests_opened, Game.chests_total], 2.0)
 	Game.flash_ring(global_position, 1.2, Color(1, 0.9, 0.4, 0.6), 0.4)

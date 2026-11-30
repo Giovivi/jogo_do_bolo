@@ -255,6 +255,7 @@ func open() -> void:
 		_derrubar()
 		opened_door.emit()
 		return
+	Sfx.play("porta_base", global_position + Vector3(0, 1.5, 0), -2.0)
 	var tw := create_tween()
 	tw.tween_property(_mesh, "position:y", -3.5, 0.6)
 	tw.tween_callback(_mesh.hide)

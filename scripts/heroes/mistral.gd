@@ -186,11 +186,13 @@ func discharge() -> bool:
 		if not hit.is_empty():
 			to = hit["position"]
 		MistralFX.bolt(from, to, false, not hit.is_empty())
+		sfx("mistral_raio", -7.0)
 		return true
 	var charged := _consume_charge()
 	var jumps := s.chain_jumps_charged if charged else s.chain_jumps
 	var c := Game.body_center(target)
 	MistralFX.bolt(from, c, charged, true)
+	sfx("mistral_raio", -2.0 if charged else -4.0)
 	var dir := c - global_position
 	dir.y = 0.0
 	deal_damage(target, s.bolt_damage, {"strength": Impact.STRONG if charged else Impact.WEAK, "dir": dir, "ability": false})
@@ -281,6 +283,8 @@ func storm(aim: Vector3) -> bool:
 	root.add_child(st)
 	st.global_position = at
 	st.fx = MistralFX.tornado(at, st.radius, st.duration, charged)
+	var snd := Sfx.loop("mistral_furacao_loop", st, -4.0)
+	get_tree().create_timer(maxf(0.1, st.duration - 0.4)).timeout.connect(func() -> void: Sfx.stop_loop(snd, 0.4))
 	_pose(ArmsOverride.Pose.POINT, 0.35)
 	_eyes_time = 0.6
 	_anim("Spell_Simple_Shoot", 1.4)
@@ -377,6 +381,7 @@ func gale() -> bool:
 	var push := s.gust_charged_push if charged else s.gust_push_meters
 	var dmg := s.gust_charged_damage if charged else s.gust_damage
 	MistralFX.gust(global_position, facing, s.gust_range, s.gust_arc_degrees, charged)
+	sfx("mistral_vendaval", 0.0 if charged else -2.0)
 	_pose(ArmsOverride.Pose.PUSH, 0.4)
 	_eyes_time = 0.6
 	_anim("Punch_Cross", 1.5)
@@ -426,6 +431,7 @@ func use_special(_aim: Vector3) -> bool:
 	_frost_outline = _reach_outline(s.frost_radius)
 	_pose(ArmsOverride.Pose.RAISE, s.frost_cast_time)
 	MistralFX.frost_charge(self, s.frost_charge_time)
+	sfx("mistral_geada", 1.0)
 	_frost_fx = null
 	_frost_decor = _decor_points(s.frost_radius)
 	if sashes != null:
@@ -513,7 +519,7 @@ func _process_busy(delta: float) -> void:
 		var cluster := MistralFX.crystal_cluster(ground, size, freeze_t, true)
 		var d := enemy.global_position - _frost_center
 		d.y = 0.0
-		deal_damage(enemy, s.frost_damage, {"strength": Impact.STRONG, "push": 0.0, "ability": true, "dir": d, "color": Color(0.7, 0.95, 1.0)})
+		deal_damage(enemy, s.frost_damage, {"strength": Impact.STRONG, "push": 0.0, "ability": true, "dir": d, "color": Color(0.7, 0.95, 1.0), "no_hit_sfx": true})
 		if enemy.is_dead:
 			# Quem morre estoura o gelo logo.
 			cluster.get_tree().create_timer(0.35).timeout.connect(cluster.shatter)

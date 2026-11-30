@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.3")
 [autoload]
 
 Game="*res://scripts/core/game.gd"
+Sfx="*res://scripts/core/sfx.gd"
 
 [display]
 

@@ -94,6 +94,8 @@ static func menu_button(text: String, size: int = 34) -> Button:
 	b.mouse_entered.connect(func() -> void:
 		if not b.disabled:
 			b.grab_focus())
+	b.focus_entered.connect(func() -> void: Sfx.ui("ui_clique", -12.0))
+	b.pressed.connect(func() -> void: Sfx.ui("ui_confirmar", -6.0))
 	return b
 
 
