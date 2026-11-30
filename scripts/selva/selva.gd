@@ -404,6 +404,22 @@ func _margens() -> void:
 				var n := _noise.get_noise_2d(p.x * 3.1, p.y * 3.1)
 				var rampa := clampf((dentro - 0.2 + n * 0.9) / 1.6, 0.0, 1.0)
 				_vis[_idx(i, j)] = lerpf(-0.15, -2.2, rampa)
+		# Fora do retângulo: lama que desce torta até a água.
+		var fora := g.grow(2.0)
+		for j in range(int(fora.position.y - Z0), int(fora.end.y - Z0) + 1):
+			for i in range(int(fora.position.x - X0), int(fora.end.x - X0) + 1):
+				if i < 0 or j < 0 or i > W or j > D:
+					continue
+				var p := Vector2(X0 + i, Z0 + j)
+				var k := _idx(i, j)
+				if _no_vao(p) or _vis[k] < -0.01 or _vis[k] > 0.01:
+					continue
+				var dx := maxf(maxf(g.position.x - p.x, p.x - g.end.x), 0.0)
+				var dz := maxf(maxf(g.position.y - p.y, p.y - g.end.y), 0.0)
+				var fd := sqrt(dx * dx + dz * dz)
+				var n := _noise.get_noise_2d(p.x * 2.7, p.y * 2.7)
+				var t := clampf((fd + n * 1.6) / 1.8, 0.0, 1.0)
+				_vis[k] = minf(_vis[k], lerpf(-0.75, 0.0, t))
 	# Ravina: borda de pedra quebrada, descendo em degraus tortos.
 	for j in range(int(12 - Z0), int(21 - Z0)):
 		for i in range(int(120 - X0), mini(W, int(215 - X0)) + 1):
@@ -469,7 +485,7 @@ func _agua() -> void:
 	add_child(root)
 	for r in [Rect2(79, 28, 8, 68), Rect2(91, 69, 20, 18), Rect2(-15, 79, 72, 18), Rect2(-15, -7, 20, 31)]:
 		var pm := PlaneMesh.new()
-		pm.size = r.size
+		pm.size = (r as Rect2).size + Vector2(5, 5)
 		var mi := MeshInstance3D.new()
 		mi.mesh = pm
 		mi.material_override = SelvaKit.mat("agua")
