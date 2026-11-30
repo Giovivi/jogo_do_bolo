@@ -137,8 +137,8 @@ func _ready() -> void:
 	var ssb := UIStyle.panel_box(UIStyle.NIGHT, 5, 9)
 	ssb.set_content_margin_all(34)
 	spanel.add_theme_stylebox_override("panel", ssb)
-	spanel.position = Vector2(1050, 200)
-	spanel.custom_minimum_size = Vector2(460, 0)
+	spanel.position = Vector2(1090, 200)
+	spanel.custom_minimum_size = Vector2(420, 0)
 	add_child(spanel)
 	var scol := VBoxContainer.new()
 	scol.add_theme_constant_override("separation", 18)
@@ -209,7 +209,7 @@ func _volume_row(parent: Control, title_text: String, hint: String, value: float
 	sl.max_value = 1.0
 	sl.step = 0.05
 	sl.value = value
-	sl.custom_minimum_size = Vector2(280, 40)
+	sl.custom_minimum_size = Vector2(250, 40)
 	_style_slider(sl)
 	row.add_child(sl)
 	var lab := UIStyle.label("%d%%" % roundi(value * 100.0), 30, UIStyle.PAPER, 6)
