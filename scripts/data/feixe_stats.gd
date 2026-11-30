@@ -44,9 +44,10 @@ extends HeroStats
 ## Raio do círculo: 14 m pega a sala toda, mesmo nas grandes.
 @export var blast_radius: float = 14.0
 ## Preparação (dedos na têmpora e marcação no chão) antes da volta.
-@export var blast_charge_time: float = 0.45
-## Tempo da volta inteira (sentido horário).
-@export var blast_sweep_time: float = 1.2
+@export var blast_charge_time: float = 0.3
+## Tempo da volta inteira (sentido horário). Acelerada em 30/11/2026
+## (prancha feixe-suprema-rapida-v1, opção B): era 0,45 + 1,2 s.
+@export var blast_sweep_time: float = 0.75
 
 
 ## Dano por segundo do Q depois de `t` s no mesmo alvo.
