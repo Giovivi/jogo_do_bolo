@@ -34,6 +34,12 @@ extends Resource
 @export var camera_behind: bool = true
 ## Distância da câmera até o ponto que ela olha, acima do herói (m).
 @export var behind_distance: float = 4.6
+## Roda do mouse: distância mínima e máxima da câmera (m), quanto cada
+## clique muda e quanto tempo (s) a câmera leva para deslizar até lá.
+@export var zoom_min_distance: float = 2.0
+@export var zoom_max_distance: float = 8.0
+@export var zoom_step: float = 0.5
+@export var zoom_smooth_time: float = 0.25
 ## Altura do ponto que a câmera olha, acima dos pés (m).
 @export var behind_pivot_height: float = 1.5
 ## Inclinação para baixo na posição padrão (graus).
