@@ -813,7 +813,7 @@ func _update_hints(pos: Vector3) -> void:
 		if h["shown"]:
 			continue
 		var r: Rect2 = h["rect"]
-		if r.has_point(p):
+		if r.has_point(p) and pos.y >= h["y0"] and pos.y <= h["y1"]:
 			h["shown"] = true
 			Game.message(h["text"], 5.0)
 
@@ -1264,5 +1264,7 @@ func _label(text: String, pos: Vector3) -> void:
 	add_child(l)
 
 
-func _hint(rect: Rect2, text: String) -> void:
-	_hints.append({"rect": rect, "text": text, "shown": false})
+## y0/y1: faixa de altura dos pés do herói (num prédio de dois andares, a
+## mesma área do chão vale para um andar só).
+func _hint(rect: Rect2, text: String, y0: float = -INF, y1: float = INF) -> void:
+	_hints.append({"rect": rect, "text": text, "shown": false, "y0": y0, "y1": y1})

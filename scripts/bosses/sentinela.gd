@@ -38,7 +38,7 @@ const AV_LARANJA := Color(1.0, 0.55, 0.12)
 const AV_AZUL := Color(0.3, 0.7, 1.0)
 const AV_ROXO := Color(0.7, 0.4, 1.0)
 
-var model: SentinelaModelo
+var modelo: SentinelaModelo
 var arena_center := Vector3.ZERO
 var arena_radius := 18.0
 ## Quem pode criar inimigos (drones) e ser avisado: a fase.
@@ -92,10 +92,10 @@ func _ready() -> void:
 	max_health = stats.max_health
 	health = max_health
 	body_radius = stats.body_radius
-	model = SentinelaModelo.new()
-	model.name = "Modelo"
-	add_child(model)
-	visual = model
+	modelo = SentinelaModelo.new()
+	modelo.name = "Modelo"
+	add_child(modelo)
+	visual = modelo
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 2.0
@@ -134,14 +134,14 @@ func _physics_process(delta: float) -> void:
 		return
 	_apply_gravity_only(delta)
 	if not fight_started:
-		model.walking = move_toward(model.walking, 0.0, delta * 2.0)
+		modelo.walking = move_toward(modelo.walking, 0.0, delta * 2.0)
 		return
 	# A Geada deixa tudo mais lento: andar, avisos e ataques.
 	var dt := delta
 	if _slow > 0.0:
 		_slow = maxf(0.0, _slow - delta)
 		dt *= 0.5
-	model.charge = move_toward(model.charge, 0.0, delta * 1.5)
+	modelo.charge = move_toward(modelo.charge, 0.0, delta * 1.5)
 	_tick_background(dt)
 	_tick_fist(dt)
 	if _transition > 0.0:
@@ -149,13 +149,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if _stun > 0.0:
 		_stun -= dt
-		model.kneel = move_toward(model.kneel, 0.55, delta * 3.0)
-		model.shake_amount = 0.05
+		modelo.kneel = move_toward(modelo.kneel, 0.55, delta * 3.0)
+		modelo.shake_amount = 0.05
 		if _stun <= 0.0:
 			_crash = false
-			model.shake_amount = 0.0
+			modelo.shake_amount = 0.0
 		return
-	model.kneel = move_toward(model.kneel, 0.0, delta * 2.0)
+	modelo.kneel = move_toward(modelo.kneel, 0.0, delta * 2.0)
 	_target = _pick_target()
 	if _attack != "":
 		_t += dt
@@ -177,17 +177,17 @@ func _apply_gravity_only(delta: float) -> void:
 
 func _tick_walk(dt: float, delta: float) -> void:
 	if _target == null:
-		model.walking = move_toward(model.walking, 0.0, delta * 2.0)
+		modelo.walking = move_toward(modelo.walking, 0.0, delta * 2.0)
 		return
 	_turn_to(_target.global_position, dt)
 	var d := Game.flat_distance(global_position, _target.global_position)
 	var want := 1.0 if d > 9.0 else 0.0
-	model.walking = move_toward(model.walking, want, delta * 1.5)
-	if model.walking > 0.05:
-		velocity.x = facing.x * VELOCIDADE * model.walking * (dt / maxf(delta, 0.0001))
-		velocity.z = facing.z * VELOCIDADE * model.walking * (dt / maxf(delta, 0.0001))
+	modelo.walking = move_toward(modelo.walking, want, delta * 1.5)
+	if modelo.walking > 0.05:
+		velocity.x = facing.x * VELOCIDADE * modelo.walking * (dt / maxf(delta, 0.0001))
+		velocity.z = facing.z * VELOCIDADE * modelo.walking * (dt / maxf(delta, 0.0001))
 		move_and_slide()
-		model.walk_cycle += dt * 3.2 * model.walking
+		modelo.walk_cycle += dt * 3.2 * modelo.walking
 
 
 func _turn_to(point: Vector3, dt: float, rate: float = GIRO) -> void:
@@ -201,7 +201,7 @@ func _turn_to(point: Vector3, dt: float, rate: float = GIRO) -> void:
 	var step := deg_to_rad(rate) * dt
 	cur += clampf(diff, -step, step)
 	facing = Vector3(-sin(cur), 0, -cos(cur))
-	model.rotation.y = cur
+	modelo.rotation.y = cur
 
 
 # ================================================================ escolha
@@ -252,10 +252,10 @@ func _end_attack() -> void:
 	_attack = ""
 	_clear_avisos()
 	_clear_beams()
-	model.aim_right = 0.0
-	model.aim_left = 0.0
-	model.stomp_lift = 0.0
-	model.thrust = 0.0
+	modelo.aim_right = 0.0
+	modelo.aim_left = 0.0
+	modelo.stomp_lift = 0.0
+	modelo.thrust = 0.0
 	var r: Vector2 = PAUSA[phase]
 	_cool = randf_range(r.x, r.y)
 
@@ -384,19 +384,19 @@ func _atk_pisao(dt: float) -> void:
 	var r := 6.0
 	if _step == 0:
 		_step = 1
-		model.stomp_side = 1 if randf() < 0.5 else -1
-		var foot := global_position + facing * 1.6 + facing.cross(Vector3.UP) * -1.3 * model.stomp_side
+		modelo.stomp_side = 1 if randf() < 0.5 else -1
+		var foot := global_position + facing * 1.6 + facing.cross(Vector3.UP) * -1.3 * modelo.stomp_side
 		_data["c"] = foot
 		_aviso(AvisoChao.disco(level, foot, r, AV_VERMELHO))
 		if _target != null:
 			_turn_to(_target.global_position, dt, 200.0)
 	var tele := 0.9
 	if _t < tele:
-		model.stomp_lift = smoothstep(0.0, 0.7, _t / tele)
+		modelo.stomp_lift = smoothstep(0.0, 0.7, _t / tele)
 		(_avisos[0] as AvisoChao).set_progress(_t / tele)
 	elif _step == 1:
 		_step = 2
-		model.stomp_lift = 0.0
+		modelo.stomp_lift = 0.0
 		_clear_avisos()
 		var c: Vector3 = _data["c"]
 		Game.shake(0.55, 0.35)
@@ -426,15 +426,15 @@ func _atk_laser(dt: float) -> void:
 		_aviso(AvisoChao.setor(level, global_position, _data["dir"], L, arc, AV_VERMELHO))
 	var dir: Vector3 = _data["dir"]
 	_turn_to(global_position + dir, dt, 180.0)
-	model.aim_right = move_toward(model.aim_right, 1.0, dt * 2.5)
+	modelo.aim_right = move_toward(modelo.aim_right, 1.0, dt * 2.5)
 	if _t < tele:
 		(_avisos[0] as AvisoChao).set_progress(_t / tele)
-		model.charge = _t / tele
+		modelo.charge = _t / tele
 		return
 	if _step == 1:
 		_step = 2
 		_clear_avisos()
-		_beam(model.muzzle_point(), global_position, 0.35, Game.LASER_RED)
+		_beam(modelo.muzzle_point(), global_position, 0.35, Game.LASER_RED)
 	var k := clampf((_t - tele) / sweep, 0.0, 1.0)
 	var ang := deg_to_rad(lerpf(arc * 0.5, -arc * 0.5, k))
 	var d := dir.rotated(Vector3.UP, ang)
@@ -442,7 +442,7 @@ func _atk_laser(dt: float) -> void:
 	d = d.normalized()
 	var end := _ground_point(global_position, d, L)
 	if not _beams.is_empty():
-		_place_beam(_beams[0], model.muzzle_point(), end + Vector3(0, 0.3, 0))
+		_place_beam(_beams[0], modelo.muzzle_point(), end + Vector3(0, 0.3, 0))
 		Game.laser_flare(end + Vector3(0, 0.3, 0), 1.6, 0.05)
 		Game.flash_ring(end + Vector3(0, 0.05, 0), 0.6, Color(1, 0.3, 0.1, 0.6), 0.25)
 	for h in _heroes():
@@ -469,7 +469,7 @@ func _atk_punho(dt: float) -> void:
 		_aviso(AvisoChao.faixa(level, global_position, dir, _data["len"], 2.2, AV_LARANJA))
 	var dir: Vector3 = _data["dir"]
 	_turn_to(global_position + dir, dt, 200.0)
-	model.aim_left = move_toward(model.aim_left, 1.0, dt * 2.0)
+	modelo.aim_left = move_toward(modelo.aim_left, 1.0, dt * 2.0)
 	if _t < tele:
 		(_avisos[0] as AvisoChao).set_progress(_t / tele)
 		return
@@ -486,13 +486,13 @@ func _launch_fist(dir: Vector3, max_len: float) -> void:
 	_fist_dir = dir
 	_fist_dist = 0.0
 	_fist_max = max_len
-	var f := model.fist
+	var f := modelo.fist
 	var gt := f.global_transform
 	f.top_level = true
 	f.global_transform = gt
 	f.global_position = global_position + dir * 2.4 + Vector3(0, 2.2, 0)
 	f.rotation = Vector3(-PI * 0.5, atan2(-dir.x, -dir.z), 0)
-	var ex: StandardMaterial3D = model.arm_l.get("fist_exhaust")
+	var ex: StandardMaterial3D = modelo.arm_l.get("fist_exhaust")
 	if ex != null:
 		ex.emission_energy_multiplier = 6.0
 	Game.shake(0.2, 0.2)
@@ -501,7 +501,7 @@ func _launch_fist(dir: Vector3, max_len: float) -> void:
 func _tick_fist(dt: float) -> void:
 	if _fist_state == "":
 		return
-	var f := model.fist
+	var f := modelo.fist
 	match _fist_state:
 		"voando":
 			var step := 30.0 * dt
@@ -526,7 +526,7 @@ func _tick_fist(dt: float) -> void:
 			if _fist_timer <= 0.0:
 				_fist_state = "voltando"
 		"voltando":
-			var home := model.arm_l["elbow"] as Node3D
+			var home := modelo.arm_l["elbow"] as Node3D
 			var target := home.global_position + home.global_transform.basis.y * -2.2
 			var to := target - f.global_position
 			var step := 25.0 * dt
@@ -535,7 +535,7 @@ func _tick_fist(dt: float) -> void:
 				f.position = Vector3(0, -2.2, 0)
 				f.rotation = Vector3.ZERO
 				_fist_state = ""
-				var ex: StandardMaterial3D = model.arm_l.get("fist_exhaust")
+				var ex: StandardMaterial3D = modelo.arm_l.get("fist_exhaust")
 				if ex != null:
 					ex.emission_energy_multiplier = 0.0
 			else:
@@ -552,7 +552,7 @@ func _atk_supressor(_dt: float) -> void:
 		p = _inside_arena(p)
 		_data["p"] = p
 		_aviso(AvisoChao.disco(level, p, 4.0, AV_ROXO))
-		model.charge = 1.0
+		modelo.charge = 1.0
 	if _t < tele:
 		(_avisos[0] as AvisoChao).set_progress(_t / tele)
 		return
@@ -596,14 +596,14 @@ func _atk_misseis(_dt: float) -> void:
 	var tele := 1.0
 	if _step == 0:
 		_step = 1
-		for pod in model.pods:
+		for pod in modelo.pods:
 			pod.scale = Vector3.ONE * 1.08
-		model.charge = 1.0
+		modelo.charge = 1.0
 	if _t < tele:
 		return
 	if _step == 1:
 		_step = 2
-		for pod in model.pods:
+		for pod in modelo.pods:
 			pod.scale = Vector3.ONE
 		var n := 0
 		if plates["l"] > 0.0:
@@ -616,7 +616,7 @@ func _atk_misseis(_dt: float) -> void:
 				base = heroes[i % heroes.size()].global_position
 			var off := Vector3.ZERO if i < heroes.size() else Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
 			var p := _inside_arena(base + off)
-			var pod: Node3D = model.pods[i % model.pods.size()]
+			var pod: Node3D = modelo.pods[i % modelo.pods.size()]
 			MissilChefe.lancar(level, self, pod.global_position + Vector3(0, 0.6, 0), Vector3(p.x, 0, p.z), 1.0 + i * 0.12)
 		Game.shake(0.15, 0.3)
 	if _t > tele + 0.8:
@@ -628,8 +628,8 @@ func _atk_misseis(_dt: float) -> void:
 func _atk_drones(_dt: float) -> void:
 	if _step == 0:
 		_step = 1
-		model.hatch_open = 0.6
-		model.charge = 1.0
+		modelo.hatch_open = 0.6
+		modelo.charge = 1.0
 	if _t >= 0.8 and _step == 1:
 		_step = 2
 		for i in 2:
@@ -644,7 +644,7 @@ func _atk_drones(_dt: float) -> void:
 			e.add_to_group("drones_chefe")
 			Game.flash_ring(Vector3(p.x, 0.06, p.z), 1.4, Color(0.3, 0.8, 1.0, 0.8), 0.3)
 	if _t >= 1.2:
-		model.hatch_open = 1.0 if phase >= 2 else 0.0
+		modelo.hatch_open = 1.0 if phase >= 2 else 0.0
 		_end_attack()
 
 
@@ -655,10 +655,10 @@ func _atk_ima(dt: float) -> void:
 	if _step == 0:
 		_step = 1
 		_aviso(AvisoChao.anel(level, global_position, R - 0.25, R, AV_AZUL))
-		model.set_glow_color(Color(0.3, 0.6, 1.0))
+		modelo.set_glow_color(Color(0.3, 0.6, 1.0))
 	if _t < 1.0:
 		(_avisos[0] as AvisoChao).set_progress(_t)
-		model.charge = _t
+		modelo.charge = _t
 		return
 	if _t < 3.0:
 		if _step == 1:
@@ -673,7 +673,7 @@ func _atk_ima(dt: float) -> void:
 		if randf() < 0.3:
 			Game.flash_ring(global_position + Vector3(0, 0.06, 0), randf_range(3.0, R), Color(0.3, 0.7, 1.0, 0.35), 0.3)
 		return
-	model.set_glow_color(SentinelaModelo.FASE_COR[phase])
+	modelo.set_glow_color(SentinelaModelo.FASE_COR[phase])
 	_clear_avisos()
 	# Emenda direto num Pisão.
 	_begin("pisao")
@@ -686,7 +686,7 @@ func _atk_grade(_dt: float) -> void:
 	if _step == 0:
 		_step = 1
 		_start_grid()
-		model.charge = 1.0
+		modelo.charge = 1.0
 	if _t > 0.4:
 		_end_attack()
 
@@ -772,7 +772,7 @@ func _tick_grid(dt: float) -> void:
 func _atk_calor(_dt: float) -> void:
 	var tele := 1.5
 	if _t < tele:
-		model.charge = 0.5 + 0.5 * absf(sin(_t / tele * PI * 3.0))
+		modelo.charge = 0.5 + 0.5 * absf(sin(_t / tele * PI * 3.0))
 		return
 	if _step == 0:
 		_step = 1
@@ -850,25 +850,25 @@ func _atk_duplo(dt: float) -> void:
 		for k in 2:
 			var d := facing.rotated(Vector3.UP, PI * k)
 			_aviso(AvisoChao.faixa(level, global_position, d, L, 0.8, AV_VERMELHO))
-		model.aim_right = 1.0
+		modelo.aim_right = 1.0
 	if _t < tele:
 		for a in _avisos:
 			(a as AvisoChao).set_progress(_t / tele)
-		model.charge = _t / tele
+		modelo.charge = _t / tele
 		return
 	if _step == 1:
 		_step = 2
 		_clear_avisos()
 		for k in 2:
-			_beam(model.core_point(), global_position, 0.4, Game.LASER_RED)
+			_beam(modelo.core_point(), global_position, 0.4, Game.LASER_RED)
 	var k := clampf((_t - tele) / spin, 0.0, 1.0)
 	var base: float = _data["a0"] + k * TAU
-	model.rotation.y = base
+	modelo.rotation.y = base
 	facing = Vector3(-sin(base), 0, -cos(base))
 	for b in 2:
 		var d := facing.rotated(Vector3.UP, PI * b)
 		var end := _ground_point(global_position, d, L)
-		_place_beam(_beams[b], model.core_point(), end + Vector3(0, 0.4, 0))
+		_place_beam(_beams[b], modelo.core_point(), end + Vector3(0, 0.4, 0))
 		Game.laser_flare(end + Vector3(0, 0.4, 0), 1.4, 0.05)
 		for h in _heroes():
 			if h.global_position.y < 2.5 and Game.flat_distance_to_segment(h.global_position, global_position, end) <= 0.6 + h.body_radius:
@@ -897,18 +897,18 @@ func _atk_investida(dt: float) -> void:
 	if _t < tele:
 		_turn_to(global_position + dir, dt, 300.0)
 		(_avisos[0] as AvisoChao).set_progress(_t / tele)
-		model.thrust = _t / tele
+		modelo.thrust = _t / tele
 		return
 	if _step == 1:
 		_step = 2
 		_clear_avisos()
-		model.thrust = 1.0
+		modelo.thrust = 1.0
 	if _step == 2:
 		velocity.x = dir.x * 22.0 * (dt / maxf(get_physics_process_delta_time(), 0.0001))
 		velocity.z = dir.z * 22.0 * (dt / maxf(get_physics_process_delta_time(), 0.0001))
 		move_and_slide()
-		model.walk_cycle += dt * 9.0
-		model.walking = 1.0
+		modelo.walk_cycle += dt * 9.0
+		modelo.walking = 1.0
 		for h in _heroes():
 			if Game.flat_distance(h.global_position, global_position) <= body_radius + 0.8 + h.body_radius:
 				var side := dir.cross(Vector3.UP)
@@ -919,8 +919,8 @@ func _atk_investida(dt: float) -> void:
 		var ahead := Game.raycast_world(global_position + Vector3(0, 1.0, 0), global_position + Vector3(0, 1.0, 0) + dir * (body_radius + 0.6))
 		if not ahead.is_empty() or get_slide_collision_count() > 0 and _hit_wall():
 			_step = 3
-			model.thrust = 0.0
-			model.walking = 0.0
+			modelo.thrust = 0.0
+			modelo.walking = 0.0
 			_crash = true
 			_stun = 3.0
 			Game.shake(0.7, 0.45)
@@ -931,10 +931,10 @@ func _atk_investida(dt: float) -> void:
 			return
 		if traveled >= L:
 			_step = 3
-			model.thrust = 0.0
+			modelo.thrust = 0.0
 			_data["end_t"] = _t
 	if _step == 3:
-		model.walking = move_toward(model.walking, 0.0, dt * 3.0)
+		modelo.walking = move_toward(modelo.walking, 0.0, dt * 3.0)
 		if _t > float(_data.get("end_t", _t)) + 1.0:
 			_end_attack()
 
@@ -990,7 +990,7 @@ func take_damage(amount: float, source: Node = null, info: Dictionary = {}) -> f
 		mult *= 2.0
 	if phase >= 2 and hero is Fenix and hero.global_position.y > 1.0:
 		mult *= 2.0
-		Game.float_mark(model.core_point(), "NÚCLEO!", Color(1, 0.8, 0.3))
+		Game.float_mark(modelo.core_point(), "NÚCLEO!", Color(1, 0.8, 0.3))
 	amount *= mult
 	# Cada fase tem um piso: a vida não passa dele antes da troca de fase.
 	# De joelhos (troca de fase) dá para tirar até 8% a mais, nunca pular a fase seguinte.
@@ -1002,7 +1002,7 @@ func take_damage(amount: float, source: Node = null, info: Dictionary = {}) -> f
 		_dmg_by_hero[who] = float(_dmg_by_hero.get(who, 0.0)) + amount
 		_phase_dmg += amount
 		_update_shield()
-	model.flash()
+	modelo.flash()
 	var dealt := 0.0
 	if amount > 0.0:
 		dealt = super.take_damage(amount, source, info)
@@ -1054,12 +1054,12 @@ func _update_shield() -> void:
 		for h in _heroes():
 			if h.stats.display_name == best:
 				c = h.stats.color
-		model.set_shield(true, c)
+		modelo.set_shield(true, c)
 		Game.message("Escudo adaptativo contra %s: troque de herói!" % best, 3.0)
 
 
 func _break_plate(side: String) -> void:
-	var p: Node3D = model.plate_l if side == "l" else model.plate_r
+	var p: Node3D = modelo.plate_l if side == "l" else modelo.plate_r
 	var gt := p.global_transform
 	p.top_level = true
 	p.global_transform = gt
@@ -1081,10 +1081,10 @@ func _begin_transition() -> void:
 	_clear_avisos()
 	_clear_beams()
 	_attack = ""
-	model.aim_right = 0.0
-	model.aim_left = 0.0
-	model.stomp_lift = 0.0
-	model.thrust = 0.0
+	modelo.aim_right = 0.0
+	modelo.aim_left = 0.0
+	modelo.stomp_lift = 0.0
+	modelo.thrust = 0.0
 	_transition = 4.0
 	_stun = 0.0
 	_crash = false
@@ -1094,18 +1094,18 @@ func _begin_transition() -> void:
 
 func _tick_transition(dt: float) -> void:
 	_transition -= dt
-	model.kneel = move_toward(model.kneel, 1.0, dt * 3.0)
-	model.walking = 0.0
+	modelo.kneel = move_toward(modelo.kneel, 1.0, dt * 3.0)
+	modelo.walking = 0.0
 	if _transition <= 0.0:
 		_transition = 0.0
 		phase = mini(phase + 1, 2)
 		_dmg_by_hero.clear()
 		_phase_dmg = 0.0
 		shield_hero = ""
-		model.set_shield(false)
-		model.set_glow_color(SentinelaModelo.FASE_COR[phase])
+		modelo.set_shield(false)
+		modelo.set_glow_color(SentinelaModelo.FASE_COR[phase])
 		if phase >= 2:
-			model.hatch_open = 1.0
+			modelo.hatch_open = 1.0
 		_cool = 1.2
 		phase_changed.emit(phase)
 		Game.shake(0.5, 0.5)
@@ -1138,18 +1138,18 @@ func _tick_death(delta: float) -> void:
 	if _death_t < 0.0:
 		return
 	_death_t += delta
-	model.shake_amount = 0.1 if _death_t < 2.6 else 0.0
-	model.kneel = minf(1.0, _death_t * 0.8)
-	model.charge = 1.0 if _death_t < 2.6 else 0.0
+	modelo.shake_amount = 0.1 if _death_t < 2.6 else 0.0
+	modelo.kneel = minf(1.0, _death_t * 0.8)
+	modelo.charge = 1.0 if _death_t < 2.6 else 0.0
 	if _death_t < 2.6 and randf() < delta * 6.0:
 		var p := global_position + Vector3(randf_range(-2.5, 2.5), randf_range(2.0, 7.5), randf_range(-2.0, 2.0))
 		_boom(p, randf_range(1.2, 2.4), AV_LARANJA)
 		Game.shake(0.2, 0.15)
 	if _death_t >= 2.6 and _death_t - delta < 2.6:
-		_boom(model.core_point(), 6.0, Color(1, 0.8, 0.4))
+		_boom(modelo.core_point(), 6.0, Color(1, 0.8, 0.4))
 		Game.shake(0.9, 0.7)
-		model.set_glow_color(Color(0.05, 0.05, 0.05))
-		var tw := model.create_tween()
-		tw.tween_property(model, "rotation:x", -0.35, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		modelo.set_glow_color(Color(0.05, 0.05, 0.05))
+		var tw := modelo.create_tween()
+		tw.tween_property(modelo, "rotation:x", -0.35, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if _death_t >= 3.6 and _death_t - delta < 3.6:
 		defeated.emit()

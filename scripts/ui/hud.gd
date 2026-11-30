@@ -629,7 +629,8 @@ func _update_balloon(h: Hero) -> void:
 			_balloon.mode = "locked"
 	if target == null and h.stats.display_name != "Feixe":
 		for d in _blast_doors:
-			if is_instance_valid(d) and not d.is_open and Game.flat_distance(d.global_position, h.global_position) <= 2.2:
+			if is_instance_valid(d) and not d.is_open and Game.flat_distance(d.global_position, h.global_position) <= 2.2 \
+					and absf(d.global_position.y - h.global_position.y) < 1.2:
 				target = d
 				height = 2.6
 				_balloon.mode = "locked"
