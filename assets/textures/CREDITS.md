@@ -32,3 +32,9 @@ Cada pasta tem só a cor (`_color.jpg`) e o normal no padrão OpenGL (`_normal.j
 | `WoodFloor004/` | Wood Floor 004 | https://ambientcg.com/a/WoodFloor004 | Hub: assoalho do refeitório, biblioteca e convivência |
 | `MetalPlates005/` | Metal Plates 005 | https://ambientcg.com/a/MetalPlates005 | Fase (base secreta): painéis de metal escuro das paredes |
 | `MetalPlates004/` | Metal Plates 004 | https://ambientcg.com/a/MetalPlates004 | Fase (base secreta): piso, teto e plataformas |
+| `PaintedMetal011/` | Painted Metal 011 | https://ambientcg.com/a/PaintedMetal011 | Hub: lata do furgão da escola (pintura branca descascando) |
+| `Metal032/` | Metal 032 | https://ambientcg.com/a/Metal032 | Hub: aço escovado dos móveis (arquivos, armários, inox da cozinha, estantes) |
+| `Fabric045/` | Fabric 045 | https://ambientcg.com/a/Fabric045 | Hub: tecido claro (toalhas, lençóis, rede do pingue-pongue, lona) |
+| `Fabric026/` | Fabric 026 | https://ambientcg.com/a/Fabric026 | Hub: estofados, tapetes e capas de livros |
+| `Cardboard004/` | Cardboard 004 | https://ambientcg.com/a/Cardboard004 | Hub: caixas de papelão, pastas e painel de ferramentas |
+| `Leather026/` | Leather 026 | https://ambientcg.com/a/Leather026 | Hub: borracha dos pneus |
