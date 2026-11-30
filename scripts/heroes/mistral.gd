@@ -40,6 +40,7 @@ func _ms() -> MistralStats:
 
 func _ready() -> void:
 	super._ready()
+	hurt_sfx = "heroi_ferida"
 	_use_model()
 	impact_color = Color(0.4, 0.87, 0.92, 0.3)
 	impact_color_strong = Color(0.55, 0.9, 1.0, 0.4)
