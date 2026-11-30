@@ -112,7 +112,7 @@ func _physics_process(delta: float) -> void:
 		if not is_instance_valid(boss) or boss.get("is_dead"):
 			queue_free()
 			return
-		var target: Vector3 = boss.model.core_point() if boss.get("model") != null else boss.global_position + Vector3(0, 6, 0)
+		var target: Vector3 = boss.modelo.core_point() if boss.get("modelo") != null else boss.global_position + Vector3(0, 6, 0)
 		var p := _back_from.lerp(target, clampf(_back_t, 0.0, 1.0)) + Vector3(0, sin(_back_t * PI) * 2.0, 0)
 		_face(p)
 		global_position = p

@@ -17,6 +17,8 @@ const INFO := {
 			"guards": "Guardas: soldados e drones"},
 	"fabrica": {"name": "Fábrica Ômega", "type": "Sabotagem", "chests": 6,
 			"guards": "Chefe: Sentinela Ômega (robô gigante)", "goal": "Destruir 3 geradores"},
+	"selva": {"name": "Selva do Igarapé", "type": "Resgate", "chests": 8,
+			"guards": "Guardas: soldados e drones do Protocolo"},
 }
 
 var party: Party
@@ -92,17 +94,18 @@ func _ready() -> void:
 	var info := HBoxContainer.new()
 	info.add_theme_constant_override("separation", 26)
 	inner.add_child(info)
-	var rescued: bool = Game.progress.get("feixe", false)
+	var preso := "Mistral" if Game.mission == "selva" else "Feixe"
+	var rescued: bool = Game.progress.get(preso.to_lower(), false)
 	var sil := HeroPortrait.new()
 	sil.custom_minimum_size = Vector2(190, 220)
 	sil.skew = 0.0
-	sil.set_hero("Feixe" if rescued and mission_id == "posto_vigia" else "?", UIStyle.BLUE if mission_id == "posto_vigia" else UIStyle.RED)
+	sil.set_hero(preso if rescued else "?", UIStyle.BLUE if not data.has("goal") else UIStyle.RED)
 	info.add_child(sil)
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", 6)
 	info.add_child(lines)
-	var best_t: float = Game.progress.get("best_time", -1.0)
-	var best_c: int = Game.progress.get("best_chests", 0)
+	var best_t: float = Game.progress.get(Game.mission_key("best_time"), -1.0)
+	var best_c: int = Game.progress.get(Game.mission_key("best_chests"), 0)
 	if data.has("goal"):
 		lines.add_child(_line("Objetivo: ", data["goal"]))
 		lines.add_child(_line("Situação: ", "chefe derrotado" if Game.progress.get("sentinela", false) else "chefe ativo"))

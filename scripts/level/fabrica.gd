@@ -291,7 +291,7 @@ func _build_arena() -> void:
 	boss.position = cv + Vector3(6, 0, 0)
 	add_child(boss)
 	boss.facing = Vector3.LEFT
-	boss.model.rotation.y = PI * 0.5
+	boss.modelo.rotation.y = PI * 0.5
 	boss.defeated.connect(_on_boss_defeated)
 	boss.phase_changed.connect(_on_boss_phase)
 	_hint(Rect2(100, -4, 6, 8), "Hangar de testes: o Sentinela Ômega. Leia os avisos no chão e revide nas janelas.")

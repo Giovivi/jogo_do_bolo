@@ -421,6 +421,15 @@ func _cut_blast_doors(from: Vector3, to: Vector3, delta: float) -> void:
 			continue
 		if Game.flat_distance_to_segment(door.global_position, from, far) <= 1.6:
 			door.cut(delta, self)
+	# Selva: troncos caídos, a árvore da ravina e o cadeado da caixa.
+	for c in get_tree().get_nodes_in_group("cortaveis"):
+		var alvo := c as Node3D
+		if alvo == null or not alvo.call("can_cut"):
+			continue
+		if absf(alvo.global_position.y - global_position.y) > 2.5:
+			continue
+		if Game.flat_distance_to_segment(alvo.global_position, from, far) <= float(alvo.get("cut_radius")):
+			alvo.call("cut", delta, self)
 
 
 # ---------------------------------------------------------------- E: Ruptura Óptica

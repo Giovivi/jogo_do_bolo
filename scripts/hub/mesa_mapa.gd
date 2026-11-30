@@ -18,6 +18,7 @@ const MISSIONS := [
 	{"id": "deposito", "pos": Vector2(0.6, -0.4), "name": "DEPÓSITO 7", "type": "Saque", "playable": false},
 	{"id": "torre", "pos": Vector2(1.1, 0.5), "name": "TORRE DE RÁDIO", "type": "Sabotagem", "playable": false},
 	{"id": "estacao", "pos": Vector2(-0.2, -0.6), "name": "ESTAÇÃO NORTE", "type": "Resgate", "playable": false},
+	{"id": "selva", "pos": Vector2(-0.3, 0.75), "name": "SELVA DO IGARAPÉ", "type": "Resgate", "playable": true},
 	{"id": "fabrica", "pos": Vector2(0.25, 0.45), "name": "FÁBRICA ÔMEGA", "type": "Sabotagem", "playable": true},
 ]
 

@@ -26,7 +26,7 @@ Não há assets externos: a fase, os heróis e os inimigos são montados por có
 | Trocar de personagem | 1 a 4 ou Tab (recarga 0,2 s) |
 | Interagir / reanimar | F (segurar F perto de um aliado caído) |
 | Pausa | Esc |
-| Teste | F3 solta o Feixe na hora · F5 reinicia |
+| Teste | F3 solta o Feixe na hora (na selva, abre a caixa da Mistral) · F5 reinicia |
 
 ## A escola (hub)
 
@@ -36,7 +36,7 @@ Escola abandonada numa região isolada, tomada pelo mato. O clima padrão é "La
 |---|---|
 | Frente da escola | Começo do jogo e volta das missões. Prédio de dois andares com marquise, pátio com mato, árvores e arbustos. Porta azul (F) para entrar |
 | Saguão central | Pé-direito duplo com mezanino nas laterais, escada, caixas de 1 m e 2 m e passarela quebrada (vão de 4 m) |
-| Sala dos oficiais (fundo do saguão) | Sala fechada com porta reforçada. Mesa com o mapa: F escolhe a missão (por enquanto, parte direto para o Posto Vigia-01) |
+| Sala dos oficiais (fundo do saguão) | Sala fechada com porta reforçada. Mesa com o mapa: F escolhe a missão (Posto Vigia-01 ou Selva do Igarapé) |
 | Laboratório (oeste) | Fechado por porta blindada. Com o Feixe, segure Q na porta para abrir. Bancada (F) |
 | Treino (leste) | Ginásio com entulho |
 | Quartos (mezanino) | Portas nas laterais: Fênix acesa, Feixe acende depois do resgate, as outras estão tapadas com tábuas |
@@ -126,6 +126,21 @@ A fase é um anel: a ida corre pela linha de baixo (da esquerda para a direita n
 7. **Saída:** sobe pelo norte do cofre e volta para cima da Entrada. Baú final e tela de resultado (tempo e baús 9/9).
 
 Os baús e grupos de inimigos são sorteados entre pontos candidatos (`Marker3D` no nó `Candidatos`) a cada entrada. A semente aparece no console da Godot.
+
+## Roteiro da selva (Selva do Igarapé)
+
+Segunda missão, escolhida no alfinete verde da mesa do mapa. Resgate da **Mistral**, presa numa caixa de ferro no meio da mata. A fase tem cerca de 240 x 190 m e é um anel com 8 áreas. O Fênix e o Feixe começam juntos; a Mistral entra no grupo depois do resgate.
+
+1. **Pouso:** chegada pelo rio. O tronco T1 fecha a trilha para o leste: com o Feixe, segure Q no meio do tronco (2 s) e ele se abre em duas metades.
+2. **Igarapé:** riacho com pedras para pular, lago com ilha (baú, só o Fênix plana até lá) e a árvore gigante com plataforma (baú). O tronco T2 esconde a gruta com o baú raro.
+3. **Ruínas:** arcos de pedra cobertos de musgo. Ao entrar, uma emboscada sai de trás dos arcos.
+4. **Ravina:** vão de 10 m. A árvore morta T4 na beira, cortada pelo Feixe, cai e vira ponte.
+5. **Acampamento do Protocolo:** barracas, gerador, holofotes e torre de vigia com baú. O tronco T3 é a barricada que leva à caixa.
+6. **Caixa de ferro:** com o Feixe, segure Q no cadeado por 3 s. As correntes caem, a porta tomba e a Mistral sai num estouro de raios. Depois, aguente 60 s de onda.
+7. **Cipós:** uma cortina grossa de cipós fecha a volta. Só a rajada (E) da Mistral abre. Atrás dela fica a alcova com baú.
+8. **Saída:** píer com o barco. Baú final e tela de resultado (tempo e baús 8/8).
+
+Os melhores tempos e baús ficam separados por missão. O código fica em `scripts/selva/` (`selva.gd`, `selva_kit.gd` com árvores, plantas, pedras e a caixa, `cortavel.gd` para os troncos, `caixa_ferro.gd` e `cortina_cipo.gd`). Os inimigos usam os modelos da opção C (`data/selva_*.tres`).
 
 ## Câmera e cenário em corte
 
