@@ -40,8 +40,15 @@ Cada pasta tem só a cor (`_color.jpg`) e o normal no padrão OpenGL (`_normal.j
 | `Moss002/` | Moss 002 | https://ambientcg.com/a/Moss002 | Selva: musgo sobre pedras, ruínas e troncos |
 | `Rock064/` | Rock 064 | https://ambientcg.com/a/Rock064 | Selva: pedras e paredões |
 | `Rock030/` | Rock 030 | https://ambientcg.com/a/Rock030 | Selva: blocos e arcos das ruínas |
-| `MetalPlates013/` | Metal Plates 013 | https://ambientcg.com/a/MetalPlates013 | Selva: chapas da caixa de ferro |
 | `Rust009/` | Rust 009 | https://ambientcg.com/a/Rust009 | Selva: ferrugem da caixa, correntes e gerador |
 | `TreeEnd003/` | Tree End 003 | https://ambientcg.com/a/TreeEnd003 | Selva: face cortada dos troncos (anéis da madeira) |
+| `PaintedMetal013/` | Painted Metal 013 | https://ambientcg.com/a/PaintedMetal013 | Missão 3: blindagem do Sentinela Ômega (pintura gasta, com rugosidade) |
+| `Metal027/` | Metal 027 | https://ambientcg.com/a/Metal027 | Missão 3: blindagem escura do Sentinela |
+| `MetalPlates013/` | Metal Plates 013 | https://ambientcg.com/a/MetalPlates013 | Missão 3: estrutura e juntas do Sentinela (aço com escorridos) · Selva: chapas da caixa de ferro |
+| `Metal032/` | Metal 032 | https://ambientcg.com/a/Metal032 | Missão 3: pistões e juntas polidas do Sentinela |
+| `Rubber004/` | Rubber 004 | https://ambientcg.com/a/Rubber004 | Missão 3: cabos de borracha do Sentinela |
+| `Concrete034/` | Concrete 034 | https://ambientcg.com/a/Concrete034 | Missão 3: piso de concreto polido do hangar de testes |
+
+As pastas da missão 3 também trazem `_roughness.jpg` (1K-JPG) nas peças do robô. A camada de detalhe do Sentinela (frestas, rebites, grelhas, sujeira) e o decalque com o número de série ficam em `assets/sentinela/`, gerados por `tools/gera_sentinela_texturas.py` (sem fotos de terceiros).
 
 As folhas da selva (`assets/selva/*.png`: copa, monstera, bananeira, samambaia, hera e capim) foram desenhadas por `tools/gera_folhas_selva.py` a partir do Ground068 acima, então seguem a mesma licença CC0. Baixadas em 29/11/2026.

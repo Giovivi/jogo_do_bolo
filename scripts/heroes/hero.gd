@@ -30,6 +30,8 @@ var controlled: bool = false
 
 var special: float = 0.0
 var cooldowns: Dictionary = {}
+## Tempo restante dentro do Campo Supressor do Sentinela: Q e E travados.
+var suppressed: float = 0.0
 var move_multiplier: float = 1.0
 ## Tempo em que o herói não pode dar dash (habilidades em uso).
 var ability_lock: float = 0.0
@@ -267,6 +269,7 @@ func _process_busy(_delta: float) -> void:
 
 
 func _tick_cooldowns(delta: float) -> void:
+	suppressed = maxf(0.0, suppressed - delta)
 	for k in cooldowns.keys():
 		var v: float = cooldowns[k]
 		if v > 0.0:
@@ -274,8 +277,7 @@ func _tick_cooldowns(delta: float) -> void:
 
 
 func cooldown_ready(key: String) -> bool:
-	var v: float = cooldowns.get(key, 0.0)
-	return v <= 0.0
+	return cooldown_left(key) <= 0.0
 
 
 func start_cooldown(key: String, seconds: float) -> void:
@@ -284,6 +286,9 @@ func start_cooldown(key: String, seconds: float) -> void:
 
 func cooldown_left(key: String) -> float:
 	var v: float = cooldowns.get(key, 0.0)
+	# Campo supressor (chefe da missão 3): só o básico e o dash continuam.
+	if suppressed > 0.0 and key != "basic" and key != "dash":
+		return maxf(v, suppressed)
 	return v
 
 

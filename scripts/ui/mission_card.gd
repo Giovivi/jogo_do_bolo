@@ -7,10 +7,22 @@ extends CanvasLayer
 signal depart
 signal closed
 
+const MISSION_NAME := "Posto Vigia-01"
 const MISSION_TYPE := "Resgate"
 const CHESTS_TOTAL := 8
 
+## Dados de cada missão jogável (o id vem do alfinete da mesa do mapa).
+const INFO := {
+	"posto_vigia": {"name": MISSION_NAME, "type": MISSION_TYPE, "chests": CHESTS_TOTAL,
+			"guards": "Guardas: soldados e drones"},
+	"fabrica": {"name": "Fábrica Ômega", "type": "Sabotagem", "chests": 6,
+			"guards": "Chefe: Sentinela Ômega (robô gigante)", "goal": "Destruir 3 geradores"},
+	"selva": {"name": "Selva do Igarapé", "type": "Resgate", "chests": 8,
+			"guards": "Guardas: soldados e drones do Protocolo"},
+}
+
 var party: Party
+var mission_id := "posto_vigia"
 
 
 func _ready() -> void:
@@ -53,11 +65,12 @@ func _ready() -> void:
 	col.add_child(head)
 	var hrow := HBoxContainer.new()
 	head.add_child(hrow)
-	var name_l := UIStyle.title(Game.mission_name(), 50, UIStyle.PAPER)
+	var data: Dictionary = INFO.get(mission_id, INFO["posto_vigia"])
+	var name_l := UIStyle.title(data["name"], 50, UIStyle.PAPER)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hrow.add_child(name_l)
 	var chip := Label.new()
-	chip.text = MISSION_TYPE.to_upper()
+	chip.text = String(data["type"]).to_upper()
 	chip.add_theme_font_size_override("font_size", 24)
 	chip.add_theme_color_override("font_color", UIStyle.INK)
 	var csb := UIStyle.panel_box(UIStyle.LAMP, 3, 0)
@@ -86,18 +99,22 @@ func _ready() -> void:
 	var sil := HeroPortrait.new()
 	sil.custom_minimum_size = Vector2(190, 220)
 	sil.skew = 0.0
-	sil.set_hero(preso if rescued else "?", UIStyle.BLUE)
+	sil.set_hero(preso if rescued else "?", UIStyle.BLUE if not data.has("goal") else UIStyle.RED)
 	info.add_child(sil)
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", 6)
 	info.add_child(lines)
 	var best_t: float = Game.progress.get(Game.mission_key("best_time"), -1.0)
 	var best_c: int = Game.progress.get(Game.mission_key("best_chests"), 0)
-	lines.add_child(_line("Mutante preso: ", "resgatado" if rescued else "desconhecido"))
-	lines.add_child(_line("Baús achados: ", "%d de %d" % [best_c, CHESTS_TOTAL]))
+	if data.has("goal"):
+		lines.add_child(_line("Objetivo: ", data["goal"]))
+		lines.add_child(_line("Situação: ", "chefe derrotado" if Game.progress.get("sentinela", false) else "chefe ativo"))
+	else:
+		lines.add_child(_line("Mutante preso: ", "resgatado" if rescued else "desconhecido"))
+		lines.add_child(_line("Baús achados: ", "%d de %d" % [best_c, int(data["chests"])]))
 	lines.add_child(_line("Melhor tempo: ", "—" if best_t < 0.0 else "%d:%02d" % [int(best_t) / 60, int(best_t) % 60]))
 	var guards := Label.new()
-	guards.text = "Guardas: soldados e drones"
+	guards.text = data["guards"]
 	guards.add_theme_font_size_override("font_size", 26)
 	guards.add_theme_color_override("font_color", Color(0.48, 0.16, 0.14))
 	lines.add_child(guards)

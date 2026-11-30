@@ -397,6 +397,10 @@ func gale() -> bool:
 		var alvo := n as Node3D
 		if alvo != null and Game.in_cone(global_position, facing, alvo.global_position, s.gust_range + 1.5, s.gust_arc_degrees, 1.5):
 			alvo.call("on_gust", self)
+	# Míssil do Sentinela no ar, dentro do cone: a rajada devolve para ele.
+	for m in get_tree().get_nodes_in_group("misseis_chefe"):
+		if m.can_reflect() and Game.in_cone(global_position, facing, m.global_position, s.gust_range + 2.0, s.gust_arc_degrees, 1.0):
+			m.refletir(self)
 	if not charged:
 		_add_charge()
 	return true

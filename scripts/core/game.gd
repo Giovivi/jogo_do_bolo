@@ -34,7 +34,7 @@ var gaps: Array[Rect2] = []
 
 ## "hub" = a escola; "fase" = a missão escolhida (mission). Sobrevive ao recarregar a cena.
 var mode: String = "hub"
-## Missão escolhida na mesa do mapa: "posto_vigia" ou "selva".
+## Missão escolhida na mesa do mapa: "posto_vigia", "selva" ou "fabrica" (chefe).
 var mission: String = "posto_vigia"
 ## Progresso da campanha (sobrevive ao recarregar a cena, some ao fechar o jogo).
 var progress: Dictionary = {"feixe": false, "mistral": false, "lab_open": false, "runs": 0}
@@ -55,7 +55,12 @@ func _ready() -> void:
 
 
 func mission_name() -> String:
-	return "Selva do Igarapé" if mission == "selva" else "Posto Vigia-01"
+	match mission:
+		"selva":
+			return "Selva do Igarapé"
+		"fabrica":
+			return "Fábrica Ômega"
+	return "Posto Vigia-01"
 
 
 ## Chave do progresso por missão (melhor tempo, baús): a do Posto Vigia-01
