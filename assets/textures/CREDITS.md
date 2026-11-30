@@ -32,9 +32,16 @@ Cada pasta tem só a cor (`_color.jpg`) e o normal no padrão OpenGL (`_normal.j
 | `WoodFloor004/` | Wood Floor 004 | https://ambientcg.com/a/WoodFloor004 | Hub: assoalho do refeitório, biblioteca e convivência |
 | `MetalPlates005/` | Metal Plates 005 | https://ambientcg.com/a/MetalPlates005 | Fase (base secreta): painéis de metal escuro das paredes |
 | `MetalPlates004/` | Metal Plates 004 | https://ambientcg.com/a/MetalPlates004 | Fase (base secreta): piso, teto e plataformas |
+| `PaintedMetal013/` | Painted Metal 013 | https://ambientcg.com/a/PaintedMetal013 | Missão 3: blindagem do Sentinela Ômega (pintura gasta, com rugosidade) |
+| `Metal027/` | Metal 027 | https://ambientcg.com/a/Metal027 | Missão 3: blindagem escura do Sentinela |
+| `MetalPlates013/` | Metal Plates 013 | https://ambientcg.com/a/MetalPlates013 | Missão 3: estrutura e juntas do Sentinela (aço com escorridos) |
+| `Metal032/` | Metal 032 | https://ambientcg.com/a/Metal032 | Missão 3: pistões e juntas polidas do Sentinela · Hub: aço escovado dos móveis (arquivos, armários, inox, estantes) |
+| `Rubber004/` | Rubber 004 | https://ambientcg.com/a/Rubber004 | Missão 3: cabos de borracha do Sentinela |
+| `Concrete034/` | Concrete 034 | https://ambientcg.com/a/Concrete034 | Missão 3: piso de concreto polido do hangar de testes |
 | `PaintedMetal011/` | Painted Metal 011 | https://ambientcg.com/a/PaintedMetal011 | Hub: lata do furgão da escola (pintura branca descascando) |
-| `Metal032/` | Metal 032 | https://ambientcg.com/a/Metal032 | Hub: aço escovado dos móveis (arquivos, armários, inox da cozinha, estantes) |
 | `Fabric045/` | Fabric 045 | https://ambientcg.com/a/Fabric045 | Hub: tecido claro (toalhas, lençóis, rede do pingue-pongue, lona) |
 | `Fabric026/` | Fabric 026 | https://ambientcg.com/a/Fabric026 | Hub: estofados, tapetes e capas de livros |
 | `Cardboard004/` | Cardboard 004 | https://ambientcg.com/a/Cardboard004 | Hub: caixas de papelão, pastas e painel de ferramentas |
 | `Leather026/` | Leather 026 | https://ambientcg.com/a/Leather026 | Hub: borracha dos pneus |
+
+As pastas da missão 3 também trazem `_roughness.jpg` (1K-JPG) nas peças do robô. A camada de detalhe do Sentinela (frestas, rebites, grelhas, sujeira) e o decalque com o número de série ficam em `assets/sentinela/`, gerados por `tools/gera_sentinela_texturas.py` (sem fotos de terceiros).

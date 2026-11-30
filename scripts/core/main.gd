@@ -27,6 +27,9 @@ func _ready() -> void:
 	if in_hub:
 		level = Escola.new()
 		level.name = "Escola"
+	elif Game.mission == "fabrica":
+		level = Fabrica.new()
+		level.name = "FabricaOmega"
 	else:
 		level = PostoVigia.new()
 		level.name = "PostoVigia01"
@@ -47,6 +50,8 @@ func _ready() -> void:
 	party.add_hero(fenix)
 
 	# Na escola o Feixe só aparece depois de resgatado, já no grupo.
+	# Na Fábrica Ômega (missão do chefe) ele sempre vem no grupo.
+	var in_fabrica := not in_hub and Game.mission == "fabrica"
 	if not in_hub or Game.progress["feixe"]:
 		feixe = Feixe.new()
 		feixe.name = "Feixe"
@@ -54,7 +59,7 @@ func _ready() -> void:
 		feixe.position = level.feixe_cell_position
 		feixe.in_party = in_hub
 		# Já resgatado antes: na fase ele começa no grupo, ao lado do Fênix.
-		if not in_hub and Game.progress["feixe"]:
+		if not in_hub and (Game.progress["feixe"] or in_fabrica):
 			feixe.position = level.player_spawn + Vector3(1.2, 0, 0.8)
 			feixe.in_party = true
 		add_child(feixe)
@@ -117,6 +122,7 @@ func _on_mission_requested() -> void:
 		return
 	_card = MissionCard.new()
 	_card.party = party
+	_card.mission_id = Game.mission
 	hud.set_hidden(true)
 	_card.depart.connect(func() -> void:
 		Game.mode = "fase"
@@ -141,6 +147,7 @@ func _on_run_completed() -> void:
 	Game.mode = "hub"
 	get_tree().paused = true
 	hud.show_results("Feixe" if _rescued_this_run else "", new_record and best >= 0.0)
+	Game.mission = "posto_vigia"
 
 
 func _on_defeated() -> void:

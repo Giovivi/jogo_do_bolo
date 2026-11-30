@@ -34,6 +34,8 @@ var gaps: Array[Rect2] = []
 
 ## "hub" = a escola; "fase" = Posto Vigia-01. Sobrevive ao recarregar a cena.
 var mode: String = "hub"
+## Missão escolhida na mesa do mapa: "posto_vigia" ou "fabrica" (chefe).
+var mission: String = "posto_vigia"
 ## Progresso da campanha (sobrevive ao recarregar a cena, some ao fechar o jogo).
 var progress: Dictionary = {"feixe": false, "lab_open": false, "runs": 0}
 
