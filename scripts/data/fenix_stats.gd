@@ -43,6 +43,13 @@ extends HeroStats
 @export var form_duration: float = 15.0
 @export var form_move_speed: float = 7.5
 
+@export_group("Forma Fênix: Aura de Cura")
+## Chão em chamas em volta do Fênix: cura ele e quem do grupo estiver dentro.
+@export var aura_radius: float = 6.0
+@export var aura_heal_per_second: float = 5.0
+## A cura sai em pulsos (onda dourada no chão e "+N" em cima de cada herói).
+@export var aura_tick: float = 1.0
+
 @export_group("Forma Fênix: Dança das Brasas (básico)")
 ## 1. Corte Incandescente, 2. Giro Flamejante, 3. Mergulho da Fênix.
 @export var form_combo_damage: PackedFloat32Array = PackedFloat32Array([14.0, 14.0, 22.0])
