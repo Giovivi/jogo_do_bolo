@@ -767,7 +767,8 @@ func _build_mesa(top: Vector3) -> void:
 
 ## Clicou num alfinete jogável: abre o cartão da missão por cima do mapa e,
 ## quando o cartão fecha com Esc, volta para o mapa.
-func _on_mission_chosen(_id: String) -> void:
+func _on_mission_chosen(id: String) -> void:
+	Game.mission = id
 	mission_requested.emit()
 	for c in get_parent().get_children():
 		if c is MissionCard and not c.is_queued_for_deletion():

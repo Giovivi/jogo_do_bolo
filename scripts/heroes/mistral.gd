@@ -392,6 +392,10 @@ func gale() -> bool:
 			dir.y = 0.0
 			deal_damage(enemy, dmg, {"strength": Impact.STRONG, "push": push, "dir": dir, "ability": true})
 			MistralFX.push_trail(enemy, dir.normalized())
+	# Míssil do Sentinela no ar, dentro do cone: a rajada devolve para ele.
+	for m in get_tree().get_nodes_in_group("misseis_chefe"):
+		if m.can_reflect() and Game.in_cone(global_position, facing, m.global_position, s.gust_range + 2.0, s.gust_arc_degrees, 1.0):
+			m.refletir(self)
 	if not charged:
 		_add_charge()
 	return true
