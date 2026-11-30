@@ -6,6 +6,7 @@ extends Control
 
 var texture: Texture2D
 var hero_name: String = ""
+var portrait_key: String = ""
 var base_color: Color = UIStyle.NIGHT2
 var border_color: Color = UIStyle.INK
 var locked: bool = false
@@ -23,10 +24,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func set_hero(h_name: String, color: Color) -> void:
+func set_hero(h_name: String, color: Color, key: String = "") -> void:
 	hero_name = h_name
 	base_color = color
-	texture = UIStyle.portrait_for(h_name)
+	portrait_key = key if key != "" else h_name
+	texture = UIStyle.portrait_for(portrait_key)
 	locked = false
 	queue_redraw()
 
