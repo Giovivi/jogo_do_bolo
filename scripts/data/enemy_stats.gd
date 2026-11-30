@@ -18,3 +18,5 @@ extends Resource
 @export var hover_height: float = 0.0
 @export var shielded: bool = false
 @export var body_radius: float = 0.45
+## Modelo 3D (art/modelos/inimigos): "A" base secreta, "B" reserva, "C" selva; "" usa a cápsula.
+@export var model_style: String = "A"

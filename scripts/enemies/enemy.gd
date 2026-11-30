@@ -32,6 +32,8 @@ var _recoil_tween: Tween
 var _frozen: float = 0.0
 ## Atração externa deste quadro (Olho do Furacão), somada ao movimento.
 var pull_velocity := Vector3.ZERO
+## Modelo 3D (agente ou drone); null quando o inimigo usa a cápsula.
+var model: EnemyModel
 
 
 func _ready() -> void:
@@ -52,7 +54,20 @@ func _ready() -> void:
 		body_mesh.scale = Vector3(1.4, 0.5, 1.4)
 	else:
 		collision_mask = Game.MASK_ENEMY
-	if stats.shielded:
+	var model_path := EnemyModel.path_for(stats)
+	if model_path != "":
+		for c in visual.get_children():
+			if c is MeshInstance3D:
+				(c as MeshInstance3D).visible = false
+		# O suporte fica na altura do voo; o modelo balança e inclina dentro dele.
+		var holder := Node3D.new()
+		holder.name = "Modelo"
+		holder.position.y = stats.hover_height if flying else 0.0
+		visual.add_child(holder)
+		model = EnemyModel.new()
+		holder.add_child(model)
+		model.setup(self, model_path)
+	if stats.shielded and model == null:
 		_shield = MeshInstance3D.new()
 		var m := BoxMesh.new()
 		m.size = Vector3(1.3, 1.5, 0.15)
@@ -114,6 +129,8 @@ func _physics_process(delta: float) -> void:
 		_fire_timer -= delta
 		if _fire_timer <= 0.0 and dist <= stats.fire_range and Game.has_line_of_sight(global_position, _target.global_position):
 			_windup = stats.fire_windup
+			if model != null:
+				model.on_windup(stats.fire_windup)
 			_fire_timer = stats.fire_interval + randf_range(-0.2, 0.3)
 	_apply_motion(move, delta)
 
@@ -234,6 +251,8 @@ func _react_to_hit(strength: int, dir: Vector3, source: Node, info: Dictionary, 
 	super._react_to_hit(strength, dir, source, info, killed)
 	if killed:
 		return
+	if model != null:
+		model.on_hit(strength >= Impact.STRONG or info.get("melee", false))
 	if info.get("melee", false):
 		if flying:
 			_sway = 0.35 if strength >= Impact.STRONG else 0.2
@@ -341,12 +360,31 @@ func _on_health_depleted(_source: Node) -> void:
 	# Explosão curta ao morrer.
 	var c := global_position + Vector3(0, hover_offset, 0)
 	Game.flash_ring(c, 1.4, Color(1.0, 0.6, 0.2, 0.8), 0.3)
-	var burst := SphereMesh.new()
-	burst.radius = 0.9
-	burst.height = 1.8
-	var orb := Game.flash_shape(burst, Transform3D(Basis.IDENTITY, c + Vector3(0, 0.8, 0)), Color(1.0, 0.85, 0.4, 0.85), 0.22)
-	if orb != null:
-		orb.create_tween().tween_property(orb, "scale", Vector3.ONE * 1.8, 0.22)
+	# Bola de fogo só para quem explode (drone e cápsula); o agente só cai.
+	if model == null or flying:
+		var burst := SphereMesh.new()
+		burst.radius = 0.9
+		burst.height = 1.8
+		var orb := Game.flash_shape(burst, Transform3D(Basis.IDENTITY, c + Vector3(0, 0.8, 0)), Color(1.0, 0.85, 0.4, 0.85), 0.22)
+		if orb != null:
+			orb.create_tween().tween_property(orb, "scale", Vector3.ONE * 1.8, 0.22)
 	var tw := create_tween()
-	tw.tween_property(visual, "scale", Vector3(1.3, 0.05, 1.3), 0.25)
+	if model != null and not flying:
+		# Agente: cai com a animação de queda e some afundando.
+		model.on_death()
+		tw.tween_interval(1.1)
+		tw.tween_property(visual, "position:y", -1.0, 0.5)
+	else:
+		tw.tween_property(visual, "scale", Vector3(1.3, 0.05, 1.3), 0.25)
 	tw.tween_callback(queue_free)
+
+
+## 0 fora do aviso de tiro; sobe até 1 no instante do disparo.
+func windup_ratio() -> float:
+	if _windup <= 0.0 or stats.fire_windup <= 0.0:
+		return 0.0
+	return clampf(1.0 - _windup / stats.fire_windup, 0.0, 1.0)
+
+
+func is_flashing() -> bool:
+	return _flash_time > 0.0
