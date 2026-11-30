@@ -9,4 +9,5 @@ var target: Vector3 = Vector3.ZERO
 
 func interact(hero: Hero) -> void:
 	super.interact(hero)
+	Sfx.ui("porta_escola", -3.0)
 	used_door.emit(target)

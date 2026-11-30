@@ -117,6 +117,7 @@ func start_fight() -> void:
 	active = true
 	_cool = 2.0
 	Game.shake(0.4, 0.6)
+	Sfx.play("chefe_alarme", null, -8.0, 0.0)
 	Game.message("SENTINELA ÔMEGA ativado! Fase 1: BLINDADO", 4.0)
 
 
@@ -400,6 +401,7 @@ func _atk_pisao(dt: float) -> void:
 		_clear_avisos()
 		var c: Vector3 = _data["c"]
 		Game.shake(0.55, 0.35)
+		Sfx.play("chefe_pisao", c, 2.0)
 		_boom(c, r, AV_LARANJA)
 		Game.flash_ring(Vector3(c.x, 0.06, c.z), r * 0.6, Color(1, 0.9, 0.6, 0.9), 0.25)
 		for h in _heroes():
@@ -434,6 +436,7 @@ func _atk_laser(dt: float) -> void:
 	if _step == 1:
 		_step = 2
 		_clear_avisos()
+		Sfx.play("chefe_laser", modelo.muzzle_point(), -1.0)
 		_beam(modelo.muzzle_point(), global_position, 0.35, Game.LASER_RED)
 	var k := clampf((_t - tele) / sweep, 0.0, 1.0)
 	var ang := deg_to_rad(lerpf(arc * 0.5, -arc * 0.5, k))
@@ -495,6 +498,7 @@ func _launch_fist(dir: Vector3, max_len: float) -> void:
 	var ex: StandardMaterial3D = modelo.arm_l.get("fist_exhaust")
 	if ex != null:
 		ex.emission_energy_multiplier = 6.0
+	Sfx.play("chefe_punho", f.global_position, 0.0)
 	Game.shake(0.2, 0.2)
 
 
@@ -618,6 +622,7 @@ func _atk_misseis(_dt: float) -> void:
 			var p := _inside_arena(base + off)
 			var pod: Node3D = modelo.pods[i % modelo.pods.size()]
 			MissilChefe.lancar(level, self, pod.global_position + Vector3(0, 0.6, 0), Vector3(p.x, 0, p.z), 1.0 + i * 0.12)
+			Sfx.play("chefe_missil_lancamento", pod.global_position, -6.0, 0.08, 0.06, 4)
 		Game.shake(0.15, 0.3)
 	if _t > tele + 0.8:
 		_end_attack()
@@ -1109,6 +1114,7 @@ func _tick_transition(dt: float) -> void:
 		_cool = 1.2
 		phase_changed.emit(phase)
 		Game.shake(0.5, 0.5)
+		Sfx.play("chefe_alarme", null, -8.0, 0.0)
 		Game.message("Fase %d: %s" % [phase + 1, NOMES_FASE[phase]], 3.0)
 		Game.flash_ring(global_position + Vector3(0, 0.06, 0), 8.0, SentinelaModelo.FASE_COR[phase], 0.5)
 
@@ -1144,9 +1150,11 @@ func _tick_death(delta: float) -> void:
 	if _death_t < 2.6 and randf() < delta * 6.0:
 		var p := global_position + Vector3(randf_range(-2.5, 2.5), randf_range(2.0, 7.5), randf_range(-2.0, 2.0))
 		_boom(p, randf_range(1.2, 2.4), AV_LARANJA)
+		Sfx.play("explosao", p, -2.0, 0.1, 0.12, 3)
 		Game.shake(0.2, 0.15)
 	if _death_t >= 2.6 and _death_t - delta < 2.6:
 		_boom(modelo.core_point(), 6.0, Color(1, 0.8, 0.4))
+		Sfx.play("explosao", modelo.core_point(), 4.0, 0.0, 0.0)
 		Game.shake(0.9, 0.7)
 		modelo.set_glow_color(Color(0.05, 0.05, 0.05))
 		var tw := modelo.create_tween()

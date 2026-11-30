@@ -200,6 +200,7 @@ func _physics_process(delta: float) -> void:
 	if _wants_jump and _coyote > 0.0:
 		vy = sqrt(2.0 * GRAVITY * stats.jump_height)
 		_coyote = 0.0
+		sfx("pulo", -8.0)
 	_wants_jump = false
 	v.y = vy
 	v = _air_motion(v, move, on_floor, delta)
@@ -402,6 +403,7 @@ func try_dash(move: Vector3) -> void:
 	if airborne:
 		_air_dash_used = true
 	start_cooldown("dash", stats.dash_cooldown)
+	sfx("dash", -5.0)
 	_dash_time_left = stats.dash_time * dist / stats.dash_distance
 	_dash_velocity = dir * (stats.dash_distance / stats.dash_time)
 	invulnerable = true
@@ -426,6 +428,11 @@ func add_special(amount: float) -> void:
 	special = minf(stats.special_max, special + amount)
 
 
+## Toca um efeito na posição do herói (3D).
+func sfx(sound: String, volume_db: float = 0.0, min_gap: float = 0.05) -> Node:
+	return Sfx.play(sound, global_position + Vector3(0, 1.0, 0), volume_db, 0.04, min_gap)
+
+
 ## Dano causado por este herói: enche a barra e conta como combate.
 func deal_damage(target: Actor, amount: float, info: Dictionary = {}) -> float:
 	if target == null or target.is_dead:
@@ -433,6 +440,10 @@ func deal_damage(target: Actor, amount: float, info: Dictionary = {}) -> float:
 	var dealt := target.take_damage(amount, self, info)
 	if dealt > 0.0:
 		_impact_spark(target, info)
+		if not info.get("quiet", false) and not info.get("no_hit_sfx", false):
+			var strong := Impact.strength_of(info) >= Impact.STRONG
+			Sfx.play("soco_forte" if strong else "soco_leve", target.global_position + Vector3(0, 1.0, 0),
+					-2.0 if strong else -4.0, 0.06, 0.04, 3)
 		add_special(dealt * stats.special_per_damage_dealt)
 		last_combat_time = _time
 	return dealt
@@ -477,6 +488,8 @@ func _on_interrupted() -> void:
 
 func _on_damaged(amount: float, _source: Node) -> void:
 	add_special(amount * stats.special_per_damage_taken)
+	if amount >= 1.0:
+		Sfx.play("heroi_ferido", global_position + Vector3(0, 1.0, 0), -6.0, 0.08, 0.35, 2)
 	last_combat_time = _time
 
 
@@ -496,6 +509,7 @@ func go_down() -> void:
 	visual.position.y = 0.3
 	_down_marker.visible = true
 	_update_bar()
+	sfx("heroi_caido", -2.0)
 	downed.emit(self)
 
 
@@ -508,6 +522,7 @@ func revive(fraction: float) -> void:
 	revive_progress = 0.0
 	_update_bar()
 	Game.flash_ring(global_position, 1.5, Color(1, 0.9, 0.4, 0.7), 0.4)
+	sfx("reviver", -4.0)
 	revived.emit(self)
 
 

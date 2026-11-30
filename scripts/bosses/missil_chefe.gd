@@ -144,6 +144,7 @@ func _face(next: Vector3) -> void:
 
 func _explode() -> void:
 	_explode_fx(_to, RAIO)
+	Sfx.play("chefe_missil_explosao", _to + Vector3(0, 0.5, 0), -2.0, 0.08, 0.05, 4)
 	if Game.party != null:
 		for h in Game.party.living_heroes():
 			if h.global_position.y < 1.6 and Game.flat_distance(h.global_position, _to) <= RAIO + h.body_radius:

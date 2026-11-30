@@ -38,6 +38,7 @@ func _ready() -> void:
 		level.name = "PostoVigia01"
 	add_child(level)
 	level.build()
+	add_child(Ambiente.create("escola" if in_hub else "selva" if Game.mission == "selva" else "fabrica" if Game.mission == "fabrica" else "base"))
 
 	party = Party.new()
 	party.name = "Grupo"

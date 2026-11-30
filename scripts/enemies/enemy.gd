@@ -129,6 +129,8 @@ func _physics_process(delta: float) -> void:
 		_fire_timer -= delta
 		if _fire_timer <= 0.0 and dist <= stats.fire_range and Game.has_line_of_sight(global_position, _target.global_position):
 			_windup = stats.fire_windup
+			if not flying:
+				Sfx.play("inimigo_carga", global_position + Vector3(0, 1.2, 0), -12.0, 0.05, 0.1, 3)
 			if model != null:
 				model.on_windup(stats.fire_windup)
 			_fire_timer = stats.fire_interval + randf_range(-0.2, 0.3)
@@ -228,6 +230,7 @@ func _fire() -> void:
 	var y := stats.hover_height + 0.5 if flying else 1.2
 	var muzzle := global_position + facing * 0.6 + Vector3(0, y, 0)
 	var aim := _target.global_position - global_position
+	Sfx.play("drone_tiro" if flying else "inimigo_tiro", muzzle, -7.0, 0.06, 0.04, 4)
 	var p := Projectile.spawn(Game.world_root, muzzle, aim, stats.projectile_speed, stats.projectile_damage, stats.fire_range + 3.0, false, self, Color(1.0, 0.35, 0.2))
 	p.info = {"strength": Impact.WEAK}
 
@@ -361,6 +364,7 @@ func _on_health_depleted(_source: Node) -> void:
 	var c := global_position + Vector3(0, hover_offset, 0)
 	Game.flash_ring(c, 1.4, Color(1.0, 0.6, 0.2, 0.8), 0.3)
 	# Bola de fogo só para quem explode (drone e cápsula); o agente só cai.
+	Sfx.play("explosao" if (model == null or flying) else "inimigo_morre", c + Vector3(0, 0.8, 0), -4.0, 0.06, 0.05, 3)
 	if model == null or flying:
 		var burst := SphereMesh.new()
 		burst.radius = 0.9

@@ -121,6 +121,7 @@ func claw_attack() -> bool:
 	var dmg := s.combo_damage[step]
 	var finisher := step == s.combo_damage.size() - 1
 	start_cooldown("basic", s.combo_interval * (1.6 if finisher else 1.0))
+	sfx("fenix_garra", 0.0 if finisher else -3.0)
 	_combo_step = step + 1
 	_combo_timer = s.combo_reset_time
 	model.play_once("Sword_Attack" if finisher else ("Punch_Jab" if step % 2 == 0 else "Punch_Cross"), 1.6)
@@ -162,6 +163,7 @@ func fire_wings() -> bool:
 		return false
 	var s := _fx()
 	start_cooldown("q", s.q_cooldown)
+	sfx("fenix_asas")
 	ability_lock = 0.3
 	model.play_once("Spell_Simple_Shoot", 1.4)
 	# Asas de fogo abrem das costas e batem para a frente soltando o cone.
@@ -200,6 +202,7 @@ func blue_flame(aim: Vector3, use_mouse: bool, forced_target: Hero = null) -> bo
 	if target == null:
 		target = self
 	start_cooldown("e", s.e_cooldown)
+	sfx("fenix_chama_azul", -3.0)
 	# Suga o fogo em volta para dentro do peito; a cura sai no fim.
 	ability_lock = ABSORB_TIME
 	model.play_once("Spell_Simple_Shoot", 0.7)
@@ -250,6 +253,8 @@ func use_special(aim: Vector3) -> bool:
 	# 2. Salto: o corpo sobe e sai da tela; a coluna de fogo fica para trás.
 	tw.tween_callback(func() -> void:
 		model.play_once("Jump_Start", 1.8)
+		# Grito da fênix na subida.
+		sfx("fenix_grito", 1.0)
 		FenixFX.launch(global_position))
 	tw.tween_property(visual, "position:y", 14.0, DIVE_RISE).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	# 3. Volta como fênix de fogo mergulhando no alvo (a câmera desliza junto).
@@ -257,6 +262,7 @@ func use_special(aim: Vector3) -> bool:
 		visual.visible = false
 		visual.position.y = 0.0
 		global_position = dest
+		Sfx.play("fenix_queda", dest + Vector3(0, 2, 0), -3.0)
 		FenixFX.phoenix(dest, s.dive_time))
 	tw.tween_interval(s.dive_time)
 	# 4. Impacto.
@@ -272,6 +278,7 @@ func _dive_land() -> void:
 	visual.visible = true
 	visual.position.y = 0.0
 	model.play_once("Jump_Land", 1.3)
+	sfx("fenix_impacto", 1.0)
 	FenixFX.impact(global_position, s.dive_radius)
 	for e in Game.living_enemies():
 		var enemy := e as Actor
@@ -279,7 +286,7 @@ func _dive_land() -> void:
 				and Game.vertical_ok(global_position.y, enemy, Game.REACH_RANGED):
 			var dir := enemy.global_position - global_position
 			dir.y = 0.0
-			deal_damage(enemy, s.dive_damage, {"strength": Impact.SPECIAL, "ability": true, "dir": dir, "color": Color(1, 0.5, 0.1)})
+			deal_damage(enemy, s.dive_damage, {"strength": Impact.SPECIAL, "ability": true, "dir": dir, "color": Color(1, 0.5, 0.1), "no_hit_sfx": true})
 	# A ave não volta a ser humano: continua como fênix.
 	enter_form()
 
@@ -299,6 +306,7 @@ func enter_form() -> void:
 	cooldowns["fq"] = 0.0
 	cooldowns["fe"] = 0.0
 	model.visible = false
+	sfx("forma_transformacao", -10.0)
 	if form == null:
 		form = PhoenixForm.new()
 		form.hero = self
@@ -383,6 +391,7 @@ func ember_dance() -> bool:
 	var dmg := s.form_combo_damage[step]
 	_combo_step = step + 1
 	_combo_timer = s.combo_reset_time
+	sfx("forma_golpe", -2.0 if step == 2 else -4.0)
 	var info := {"strength": Impact.WEAK, "dir": facing, "ability": false, "color": Color(0.4, 0.7, 1.0)}
 	match step:
 		0:
@@ -428,6 +437,7 @@ func featherstorm() -> bool:
 		return false
 	var s := _fx()
 	start_cooldown("fq", s.feather_cooldown)
+	sfx("forma_penas")
 	ability_lock = 0.25
 	form.hold("leque", 0.35)
 	var travel := 0.35
@@ -487,6 +497,7 @@ func solar_rush() -> bool:
 		return false
 	var s := _fx()
 	start_cooldown("fe", s.rush_cooldown)
+	sfx("forma_investida")
 	_start_rush(facing, s.rush_distance, s.rush_time, "investida")
 	return true
 
@@ -624,6 +635,8 @@ func _on_health_depleted(_source: Node) -> void:
 		_update_bar()
 		Game.flash_ring(global_position, s.rebirth_radius, Color(1.0, 0.6, 0.1, 0.85), 0.6)
 		Game.message("Renascer! O Fênix volta com metade da vida (1x por fase).", 2.5)
+		sfx("fenix_grito", -2.0)
+		sfx("fenix_impacto", -2.0)
 		for e in Game.living_enemies():
 			var enemy := e as Actor
 			if Game.flat_distance(enemy.global_position, global_position) <= s.rebirth_radius + enemy.body_radius \

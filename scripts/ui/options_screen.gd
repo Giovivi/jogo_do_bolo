@@ -7,6 +7,7 @@ extends Control
 ## - Tipo de câmera: de cima ou atrás do herói (Game.rules.camera_behind);
 ##   trocar recarrega a cena, porque o corte das paredes muda.
 ## - Retícula: liga/desliga (Game.rules.behind_reticle)
+## - Som: volume dos Efeitos e do Ambiente, 0 a 100% (Sfx.sfx_volume / amb_volume)
 
 signal closed
 
@@ -131,6 +132,26 @@ func _ready() -> void:
 	_ret_off_btn.pressed.connect(func() -> void: _set_reticle(false))
 	tog4.add_child(_ret_off_btn)
 
+	# Som: painel ao lado.
+	var spanel := PanelContainer.new()
+	var ssb := UIStyle.panel_box(UIStyle.NIGHT, 5, 9)
+	ssb.set_content_margin_all(34)
+	spanel.add_theme_stylebox_override("panel", ssb)
+	spanel.position = Vector2(1090, 200)
+	spanel.custom_minimum_size = Vector2(420, 0)
+	add_child(spanel)
+	var scol := VBoxContainer.new()
+	scol.add_theme_constant_override("separation", 18)
+	spanel.add_child(scol)
+	scol.add_child(UIStyle.title("Som", 30, UIStyle.LAMP))
+	_volume_row(scol, "Efeitos", "golpes, disparos, poderes", Sfx.sfx_volume, func(v: float) -> void:
+		Sfx.sfx_volume = v
+		Sfx.apply_volumes()
+		Sfx.ui("ui_clique"))
+	_volume_row(scol, "Ambiente", "som de fundo de cada lugar", Sfx.amb_volume, func(v: float) -> void:
+		Sfx.amb_volume = v
+		Sfx.apply_volumes())
+
 	_back = UIStyle.menu_button("Voltar", 38)
 	_back.position = Vector2(90, 790)
 	_back.pressed.connect(_close)
@@ -172,6 +193,31 @@ static func apply_saved() -> void:
 		game.rules.set(BEHIND_PROPERTY, behind_on)
 	if RETICLE_PROPERTY in game.rules:
 		game.rules.set(RETICLE_PROPERTY, reticle_on)
+
+
+func _volume_row(parent: Control, title_text: String, hint: String, value: float, on_change: Callable) -> void:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	parent.add_child(box)
+	box.add_child(UIStyle.label(title_text, 30, UIStyle.PAPER, 6))
+	box.add_child(UIStyle.label(hint, 19, Color(0.6, 0.65, 0.72), 0))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	box.add_child(row)
+	var sl := HSlider.new()
+	sl.min_value = 0.0
+	sl.max_value = 1.0
+	sl.step = 0.05
+	sl.value = value
+	sl.custom_minimum_size = Vector2(250, 40)
+	_style_slider(sl)
+	row.add_child(sl)
+	var lab := UIStyle.label("%d%%" % roundi(value * 100.0), 30, UIStyle.PAPER, 6)
+	lab.custom_minimum_size = Vector2(90, 0)
+	row.add_child(lab)
+	sl.value_changed.connect(func(v: float) -> void:
+		lab.text = "%d%%" % roundi(v * 100.0)
+		on_change.call(v))
 
 
 func _item_label(title_text: String, hint: String) -> Control:
