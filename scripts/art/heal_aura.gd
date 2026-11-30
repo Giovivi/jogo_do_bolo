@@ -30,7 +30,7 @@ void fragment() {
 	// Borda irregular e suave: o fogo vai rareando, sem linha.
 	float body = smoothstep(1.0, 0.72, r + (n - 0.5) * 0.25);
 	float veins = smoothstep(0.04, 0.0, abs(n2 - 0.55)) * body;
-	float a = body * (0.035 + 0.07 * n) + veins * 0.10;
+	float a = body * (0.018 + 0.035 * n) + veins * 0.055;
 	vec3 c = mix(col_a.rgb, col_b.rgb, clamp(veins + 0.2 * n, 0.0, 1.0));
 	float wave = smoothstep(0.07, 0.0, abs(r - pulse)) * (1.0 - pulse) * step(0.01, pulse);
 	a += wave * 0.6;
