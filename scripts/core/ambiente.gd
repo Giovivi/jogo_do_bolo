@@ -1,42 +1,40 @@
 class_name Ambiente
 extends Node
 ## Som de fundo de um lugar, sem soar repetido:
-## - uma base longa (60 s) em loop, que começa num ponto sorteado;
+## - uma base longa (45 a 60 s) em loop, que começa num ponto sorteado;
 ## - por cima, sons soltos (pássaros, passos, vapor...) sorteados: intervalo,
 ##   variação, volume, altura (até 2 semitons) e posição em volta da câmera.
-## Os sons são gerados por /sons/ambiente.py (tabela AMB lá = tabela aqui).
+## Os sons são gravações prontas de bibliotecas livres (ver assets/sons/CREDITOS.md),
+## preparadas por tools/sons/amb_prontos.py (tabela AMB lá = tabela aqui).
 
 ## local: [nome, intervalo mín (s), intervalo máx (s), volume mín, volume máx]
 const EVENTOS := {
 	"selva": [
-		["passaro_trinado", 4.0, 11.0, 0.25, 0.6],
-		["passaro_assobio", 6.0, 16.0, 0.25, 0.55],
-		["passaro_pios", 3.0, 9.0, 0.2, 0.45],
-		["passaro_pomba", 14.0, 30.0, 0.2, 0.4],
-		["folhas_rajada", 9.0, 20.0, 0.3, 0.6],
-		["galho", 10.0, 25.0, 0.2, 0.45],
+		["passaros", 3.0, 8.0, 0.32, 0.79],
+		["folhas", 6.0, 14.0, 0.25, 0.56],
+		["insetos", 10.0, 22.0, 0.20, 0.40],
 	],
 	"escola": [
-		["passos_longe", 10.0, 25.0, 0.25, 0.5],
-		["porta_longe", 15.0, 35.0, 0.25, 0.45],
-		["sino", 60.0, 120.0, 0.2, 0.35],
-		["lampada", 20.0, 45.0, 0.15, 0.3],
-		["papel", 12.0, 30.0, 0.15, 0.3],
-		["passaro_pios", 15.0, 35.0, 0.06, 0.14],
+		["passos", 8.0, 18.0, 0.25, 0.50],
+		["porta", 15.0, 35.0, 0.20, 0.40],
+		["sino", 45.0, 90.0, 0.25, 0.40],
+		["papel", 10.0, 25.0, 0.20, 0.40],
+		["passaro", 12.0, 30.0, 0.16, 0.32],
 	],
 	"base": [
-		["bipes", 5.0, 14.0, 0.15, 0.35],
-		["vapor", 10.0, 25.0, 0.2, 0.45],
-		["metal_longe", 12.0, 30.0, 0.15, 0.35],
-		["radio", 15.0, 35.0, 0.15, 0.3],
-		["porta_pneumatica", 18.0, 40.0, 0.2, 0.35],
+		["bipes", 4.0, 10.0, 0.20, 0.40],
+		["vapor", 12.0, 28.0, 0.20, 0.40],
+		["metal", 14.0, 30.0, 0.16, 0.32],
+		["radio", 18.0, 40.0, 0.16, 0.32],
+		["porta", 25.0, 50.0, 0.20, 0.40],
+		["servo", 15.0, 35.0, 0.16, 0.32],
 	],
 	"fabrica": [
-		["prensa", 5.0, 13.0, 0.3, 0.6],
-		["vapor", 6.0, 16.0, 0.25, 0.5],
-		["corrente", 9.0, 22.0, 0.2, 0.45],
-		["metal_longe", 8.0, 20.0, 0.2, 0.45],
-		["maquina_bip", 14.0, 30.0, 0.12, 0.25],
+		["prensa", 6.0, 14.0, 0.25, 0.50],
+		["correntes", 10.0, 24.0, 0.20, 0.40],
+		["vapor", 10.0, 22.0, 0.20, 0.40],
+		["metal", 8.0, 20.0, 0.16, 0.32],
+		["bip", 14.0, 30.0, 0.16, 0.32],
 	],
 }
 const BED_DB := -6.0
