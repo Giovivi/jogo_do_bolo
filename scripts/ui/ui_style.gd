@@ -19,7 +19,16 @@ const PORTRAITS := {
 	"Fênix": "res://art/retratos/fenix.png",
 	"Mistral": "res://art/retratos/mistral.png",
 	"Feixe": "res://art/retratos/feixe.png",
+	"Forma Fênix": "res://art/retratos/fenix_forma.png",
 }
+
+
+## Chave do retrato de um herói: o nome, ou "Forma Fênix" enquanto o Fênix
+## está transformado.
+static func portrait_key(h: Node) -> String:
+	if h.has_method("in_form") and h.in_form():
+		return "Forma Fênix"
+	return h.stats.display_name
 
 
 static func portrait_for(hero_name: String) -> Texture2D:

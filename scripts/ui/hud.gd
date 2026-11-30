@@ -494,13 +494,17 @@ func _update_party() -> void:
 	var active := party.controlled_hero
 	if active == null:
 		return
+	var pkey := UIStyle.portrait_key(active)
 	if active != _shown_hero:
 		# Troca de personagem: a barra pula para o valor novo, sem animar.
 		_shown_hero = active
-		_main_portrait.set_hero(active.stats.display_name, active.stats.color)
+		_main_portrait.set_hero(active.stats.display_name, active.stats.color, pkey)
 		_main_bar.value = active.health / active.max_health
 		_main_bar.trail = _main_bar.value
 		_main_bar.heal_glow = 0.0
+	elif _main_portrait.portrait_key != pkey:
+		# Forma Fênix entrou ou saiu: só troca a imagem.
+		_main_portrait.set_hero(active.stats.display_name, active.stats.color, pkey)
 	_main_name.text = active.stats.display_name.to_upper()
 	_main_bar.set_value(active.health / active.max_health)
 	_main_special.value = active.special / active.stats.special_max
@@ -526,8 +530,9 @@ func _update_party() -> void:
 			var h := others[i]
 			row.modulate.a = 1.0 if h.in_party else 0.55
 			key.text = str(h.party_index + 1)
-			if por.hero_name != h.stats.display_name:
-				por.set_hero(h.stats.display_name, h.stats.color)
+			var hk := UIStyle.portrait_key(h)
+			if por.hero_name != h.stats.display_name or por.portrait_key != hk:
+				por.set_hero(h.stats.display_name, h.stats.color, hk)
 				bar.value = h.health / h.max_health
 				bar.trail = bar.value
 			bar.visible = true

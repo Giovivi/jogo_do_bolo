@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/feixe.png-e9847b2b5e95ccf49c55802b9bef9daa.ctex"
+uid="uid://4megb14unbe4"
+path="res://.godot/imported/feixe.png-859d215b5731e52feccbbfd8ff46fd9a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://art/retratos/feixe.png"
-dest_files=["res://.godot/imported/feixe.png-e9847b2b5e95ccf49c55802b9bef9daa.ctex"]
+dest_files=["res://.godot/imported/feixe.png-859d215b5731e52feccbbfd8ff46fd9a.ctex"]
 
 [params]
 
