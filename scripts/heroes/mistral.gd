@@ -392,6 +392,11 @@ func gale() -> bool:
 			dir.y = 0.0
 			deal_damage(enemy, dmg, {"strength": Impact.STRONG, "push": push, "dir": dir, "ability": true})
 			MistralFX.push_trail(enemy, dir.normalized())
+	# Selva: a rajada abre a cortina de cipós.
+	for n in get_tree().get_nodes_in_group("rajada_alvos"):
+		var alvo := n as Node3D
+		if alvo != null and Game.in_cone(global_position, facing, alvo.global_position, s.gust_range + 1.5, s.gust_arc_degrees, 1.5):
+			alvo.call("on_gust", self)
 	if not charged:
 		_add_charge()
 	return true

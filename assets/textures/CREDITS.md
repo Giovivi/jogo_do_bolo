@@ -32,3 +32,16 @@ Cada pasta tem só a cor (`_color.jpg`) e o normal no padrão OpenGL (`_normal.j
 | `WoodFloor004/` | Wood Floor 004 | https://ambientcg.com/a/WoodFloor004 | Hub: assoalho do refeitório, biblioteca e convivência |
 | `MetalPlates005/` | Metal Plates 005 | https://ambientcg.com/a/MetalPlates005 | Fase (base secreta): painéis de metal escuro das paredes |
 | `MetalPlates004/` | Metal Plates 004 | https://ambientcg.com/a/MetalPlates004 | Fase (base secreta): piso, teto e plataformas |
+| `Bark014/` | Bark 014 | https://ambientcg.com/a/Bark014 | Selva: casca das árvores, palmeiras e troncos caídos |
+| `Ground037/` | Ground 037 | https://ambientcg.com/a/Ground037 | Selva: chão coberto de folhas secas |
+| `Ground068/` | Ground 068 | https://ambientcg.com/a/Ground068 | Selva: chão de musgo · base das folhas geradas |
+| `Ground076/` | Ground 076 | https://ambientcg.com/a/Ground076 | Selva: terra batida da trilha |
+| `Ground106/` | Ground 106 | https://ambientcg.com/a/Ground106 | Selva: barranco, margens e fundo dos vãos |
+| `Moss002/` | Moss 002 | https://ambientcg.com/a/Moss002 | Selva: musgo sobre pedras, ruínas e troncos |
+| `Rock064/` | Rock 064 | https://ambientcg.com/a/Rock064 | Selva: pedras e paredões |
+| `Rock030/` | Rock 030 | https://ambientcg.com/a/Rock030 | Selva: blocos e arcos das ruínas |
+| `MetalPlates013/` | Metal Plates 013 | https://ambientcg.com/a/MetalPlates013 | Selva: chapas da caixa de ferro |
+| `Rust009/` | Rust 009 | https://ambientcg.com/a/Rust009 | Selva: ferrugem da caixa, correntes e gerador |
+| `TreeEnd003/` | Tree End 003 | https://ambientcg.com/a/TreeEnd003 | Selva: face cortada dos troncos (anéis da madeira) |
+
+As folhas da selva (`assets/selva/*.png`: copa, monstera, bananeira, samambaia, hera e capim) foram desenhadas por `tools/gera_folhas_selva.py` a partir do Ground068 acima, então seguem a mesma licença CC0. Baixadas em 29/11/2026.

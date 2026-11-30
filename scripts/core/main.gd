@@ -27,6 +27,9 @@ func _ready() -> void:
 	if in_hub:
 		level = Escola.new()
 		level.name = "Escola"
+	elif Game.mission == "selva":
+		level = Selva.new()
+		level.name = "Selva"
 	else:
 		level = PostoVigia.new()
 		level.name = "PostoVigia01"
@@ -46,7 +49,9 @@ func _ready() -> void:
 
 	party.add_hero(fenix)
 
-	# Na escola o Feixe só aparece depois de resgatado, já no grupo.
+	var in_selva := level is Selva
+	# Na escola o Feixe só aparece depois de resgatado, já no grupo. Na
+	# selva ele vai junto sempre (é ele quem corta os troncos).
 	if not in_hub or Game.progress["feixe"]:
 		feixe = Feixe.new()
 		feixe.name = "Feixe"
@@ -54,19 +59,26 @@ func _ready() -> void:
 		feixe.position = level.feixe_cell_position
 		feixe.in_party = in_hub
 		# Já resgatado antes: na fase ele começa no grupo, ao lado do Fênix.
-		if not in_hub and Game.progress["feixe"]:
+		if not in_hub and (Game.progress["feixe"] or in_selva):
 			feixe.position = level.player_spawn + Vector3(1.2, 0, 0.8)
 			feixe.in_party = true
 		add_child(feixe)
 		party.add_hero(feixe)
 
-	# Mistral: no grupo desde o começo, por enquanto, para teste.
-	mistral = Mistral.new()
-	mistral.name = "Mistral"
-	mistral.stats = MISTRAL_STATS
-	mistral.position = level.player_spawn + Vector3(-1.2, 0, 0.8)
-	add_child(mistral)
-	party.add_hero(mistral)
+	# Mistral: entra no grupo depois do resgate na selva. Na selva, antes
+	# disso, ela espera presa na caixa de ferro.
+	var mistral_free: bool = Game.progress.get("mistral", false)
+	if mistral_free or in_selva:
+		mistral = Mistral.new()
+		mistral.name = "Mistral"
+		mistral.stats = MISTRAL_STATS
+		mistral.position = level.player_spawn + Vector3(-1.2, 0, 0.8)
+		mistral.in_party = mistral_free
+		if in_selva and not mistral_free:
+			mistral.position = (level as Selva).mistral_box_position
+			mistral.rotation.y = (level as Selva).mistral_box_yaw
+		add_child(mistral)
+		party.add_hero(mistral)
 
 	rig = CameraRig.new()
 	rig.name = "Camera"
@@ -83,6 +95,9 @@ func _ready() -> void:
 
 	if in_hub:
 		(level as Escola).mission_requested.connect(_on_mission_requested)
+	elif in_selva:
+		(level as Selva).mistral_rescued.connect(_on_mistral_rescued)
+		level.run_completed.connect(_on_run_completed)
 	else:
 		level.feixe_rescued.connect(_on_feixe_rescued)
 		level.run_completed.connect(_on_run_completed)
@@ -103,6 +118,14 @@ func _physics_process(_delta: float) -> void:
 		feixe.global_position = party.point_behind_leader()
 		level.open_cell()
 		Game.message("(teste) Feixe solto com F3.", 2.0)
+
+
+func _on_mistral_rescued() -> void:
+	if mistral == null or mistral.in_party:
+		return
+	party.rescue(mistral)
+	Game.progress["mistral"] = true
+	_rescued_this_run = true
 
 
 func _on_feixe_rescued() -> void:
@@ -132,15 +155,16 @@ func _on_run_completed() -> void:
 		return
 	Game.run_finished = true
 	Game.progress["runs"] = int(Game.progress["runs"]) + 1
-	var best: float = Game.progress.get("best_time", -1.0)
+	var best: float = Game.progress.get(Game.mission_key("best_time"), -1.0)
 	var new_record := best < 0.0 or Game.run_time < best
 	if new_record:
-		Game.progress["best_time"] = Game.run_time
-	Game.progress["best_chests"] = maxi(int(Game.progress.get("best_chests", 0)), Game.chests_opened)
+		Game.progress[Game.mission_key("best_time")] = Game.run_time
+	Game.progress[Game.mission_key("best_chests")] = maxi(int(Game.progress.get(Game.mission_key("best_chests"), 0)), Game.chests_opened)
 	# Depois da tela de resultado (Enter), o grupo volta para a escola.
 	Game.mode = "hub"
 	get_tree().paused = true
-	hud.show_results("Feixe" if _rescued_this_run else "", new_record and best >= 0.0)
+	var who := "Mistral" if level is Selva else "Feixe"
+	hud.show_results(who if _rescued_this_run else "", new_record and best >= 0.0)
 
 
 func _on_defeated() -> void:

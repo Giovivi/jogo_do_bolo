@@ -32,10 +32,12 @@ var world_root: Node3D = null
 ## Retângulos (x0, z0, x1, z1) dos vãos, no plano do chão.
 var gaps: Array[Rect2] = []
 
-## "hub" = a escola; "fase" = Posto Vigia-01. Sobrevive ao recarregar a cena.
+## "hub" = a escola; "fase" = a missão escolhida (mission). Sobrevive ao recarregar a cena.
 var mode: String = "hub"
+## Missão escolhida na mesa do mapa: "posto_vigia" ou "selva".
+var mission: String = "posto_vigia"
 ## Progresso da campanha (sobrevive ao recarregar a cena, some ao fechar o jogo).
-var progress: Dictionary = {"feixe": false, "lab_open": false, "runs": 0}
+var progress: Dictionary = {"feixe": false, "mistral": false, "lab_open": false, "runs": 0}
 
 var chests_opened: int = 0
 var chests_total: int = 0
@@ -50,6 +52,16 @@ var _flare_tex: ImageTexture = null
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_inputs()
+
+
+func mission_name() -> String:
+	return "Selva do Igarapé" if mission == "selva" else "Posto Vigia-01"
+
+
+## Chave do progresso por missão (melhor tempo, baús): a do Posto Vigia-01
+## continua sem sufixo.
+func mission_key(k: String) -> String:
+	return k if mission == "posto_vigia" else "%s_%s" % [k, mission]
 
 
 func reset_run() -> void:

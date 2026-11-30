@@ -344,11 +344,113 @@ static func solid_cylinder(parent: Node3D, base: Vector3, radius: float, height:
 	return _solid(parent, c, Transform3D(Basis(), base + Vector3(0, height * 0.5, 0)))
 
 
+# ================================================================ lotes
+
+## Junta as cópias de folhas, cartões e caules em MultiMesh por material e
+## por pedaço do mapa (40 m): milhares de folhas viram poucas chamadas.
+class Lote:
+	extends RefCounted
+	var itens: Dictionary = {}
+	var cell := 40.0
+
+	func add(mesh: Mesh, m: Material, xf: Transform3D, sombra: bool = true) -> void:
+		var c := Vector2i(floori(xf.origin.x / cell), floori(xf.origin.z / cell))
+		var key := "%d_%d_%d_%d_%d" % [mesh.get_instance_id(), m.get_instance_id(), c.x, c.y, int(sombra)]
+		if not itens.has(key):
+			itens[key] = {"mesh": mesh, "mat": m, "xf": [], "sombra": sombra}
+		(itens[key]["xf"] as Array).append(xf)
+
+	func build(parent: Node3D) -> void:
+		var root := Node3D.new()
+		root.name = "Vegetacao"
+		root.set_meta("so_desenho", true)
+		parent.add_child(root)
+		for key in itens:
+			var it: Dictionary = itens[key]
+			var xfs: Array = it["xf"]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = it["mesh"]
+			mm.instance_count = xfs.size()
+			for i in xfs.size():
+				mm.set_instance_transform(i, xfs[i])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.material_override = it["mat"]
+			if not it["sombra"]:
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(mmi)
+		itens.clear()
+
+
+static var _meshes: Dictionary = {}
+
+
+## Malhas compartilhadas (uma de cada no jogo todo).
+static func malha(key: String) -> Mesh:
+	if _meshes.has(key):
+		return _meshes[key]
+	var m: Mesh
+	match key:
+		"copa":
+			m = cartao(3.4, 3.4)
+		"copa_teto":
+			m = cartao(4.5, 4.5)
+		"hera":
+			m = cartao(1.0, 1.0)
+		"capim":
+			m = cartao(0.9, 0.7)
+		"monstera":
+			m = folha_mesh(0.9, 0.95, 0.25, 0.1, 6)
+		"bananeira":
+			m = folha_mesh(0.7, 2.2, 0.6, 0.08, 8)
+		"samambaia":
+			m = folha_mesh(0.42, 1.3, 0.55, 0.06, 7)
+		"palma":
+			m = folha_mesh(1.0, 3.2, 0.55, 0.05, 8)
+		"caule":
+			var c := CylinderMesh.new()
+			c.top_radius = 0.6
+			c.bottom_radius = 1.0
+			c.height = 1.0
+			c.radial_segments = 5
+			c.rings = 1
+			# base em y = 0
+			var st := SurfaceTool.new()
+			st.append_from(c, 0, Transform3D(Basis(), Vector3(0, 0.5, 0)))
+			m = st.commit()
+	_meshes[key] = m
+	return m
+
+
+## Junta várias malhas (mesmo material) numa só.
+static func juntar(meshes: Array) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	for mm in meshes:
+		st.append_from(mm, 0, Transform3D.IDENTITY)
+	return st.commit()
+
+
+## Caule reto de a até b (raio na base), pela malha compartilhada.
+static func _caule_xf(a: Vector3, b: Vector3, raio: float) -> Transform3D:
+	var up := b - a
+	var L := up.length()
+	var y := up / maxf(L, 0.001)
+	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var z := x.cross(y)
+	return Transform3D(Basis(x * raio, y * L, z * raio), a)
+
+
+static func _xf(pos: Vector3, rot: Vector3, escala: Vector3 = Vector3.ONE) -> Transform3D:
+	return Transform3D(Basis.from_euler(rot).scaled(escala), pos)
+
+
 # ================================================================ árvores
 
 ## Árvore emergente da selva: tronco alto e torto, raízes tabulares
 ## (sapopemas), galhos no alto, copa de cartões de galho e cipós pendurados.
-static func arvore(parent: Node3D, pos: Vector3, altura: float = 16.0, raio: float = 0.7, seed: int = 0, cipos: int = 3) -> Node3D:
+## Casca numa malha só; folhas e cipós vão para o lote.
+static func arvore(parent: Node3D, lote: Lote, pos: Vector3, altura: float = 16.0, raio: float = 0.7, seed: int = 0, cipos: int = 3, colide: bool = true) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var t := Node3D.new()
@@ -356,6 +458,7 @@ static func arvore(parent: Node3D, pos: Vector3, altura: float = 16.0, raio: flo
 	t.position = pos
 	t.rotation.y = rng.randf() * TAU
 	parent.add_child(t)
+	var partes: Array = []
 	var pts := PackedVector3Array()
 	var ra := PackedFloat32Array()
 	var lean := Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized() * altura * 0.05
@@ -364,8 +467,7 @@ static func arvore(parent: Node3D, pos: Vector3, altura: float = 16.0, raio: flo
 		var f := float(i) / segs
 		pts.append(Vector3(0, -0.4 + altura * f, 0) + lean * f * f + Vector3(sin(f * 5.0 + seed) * 0.25, 0, cos(f * 4.0 + seed) * 0.2) * f)
 		ra.append(raio * (1.0 - 0.45 * f) * (1.0 + 0.8 * exp(-f * 14.0)))
-	_mi(t, sweep(pts, ra, ra, 14, 0.12, seed, round(TAU * raio / 1.2), 1.6), mat("casca"))
-	# Sapopemas: lâminas curvas que descem do tronco até o chão.
+	partes.append(sweep(pts, ra, ra, 14, 0.12, seed, round(TAU * raio / 1.2), 1.6))
 	var nfins := rng.randi_range(4, 6)
 	for k in nfins:
 		var ang := TAU * k / nfins + rng.randf_range(-0.3, 0.3)
@@ -383,8 +485,7 @@ static func arvore(parent: Node3D, pos: Vector3, altura: float = 16.0, raio: flo
 			fp.append(c + Vector3(0, hh * 0.5 - 0.15, 0))
 			fa.append(0.16 * raio / 0.7 * (1.0 - 0.4 * s))
 			fb.append(hh * 0.5 + 0.12)
-		_mi(t, sweep(fp, fa, fb, 8, 0.08, seed + k, 1.0, 1.2), mat("casca"))
-	# Galhos e copa.
+		partes.append(sweep(fp, fa, fb, 8, 0.08, seed + k, 1.0, 1.2))
 	var top := pts[segs]
 	var copa_pts: Array = [top + Vector3(0, 0.5, 0)]
 	for k in rng.randi_range(3, 5):
@@ -394,125 +495,86 @@ static func arvore(parent: Node3D, pos: Vector3, altura: float = 16.0, raio: flo
 		var L := rng.randf_range(3.0, 5.0) * altura / 16.0
 		var bp := PackedVector3Array([base, base + dir * L * 0.5 + Vector3(0, L * 0.45, 0), base + dir * L + Vector3(0, L * 0.6, 0)])
 		var br := PackedFloat32Array([raio * 0.38, raio * 0.25, raio * 0.12])
-		_mi(t, sweep(bp, br, br, 8, 0.05, seed + 10 + k, 2.0, 1.2), mat("casca"))
+		partes.append(sweep(bp, br, br, 8, 0.05, seed + 10 + k, 2.0, 1.2))
 		copa_pts.append(bp[2])
-	var cm := cartao(3.4, 3.4)
+	var casca := _mi(t, juntar(partes), mat("casca"))
+	casca.name = "Casca"
+	var gxf := t.transform
 	for cp in copa_pts:
-		for k in 16:
-			var mi := _mi(t, cm, mat("copa") if k % 3 else mat("copa_escura"))
+		for k in 14:
 			var off := Vector3(rng.randf_range(-1.6, 1.6), rng.randf_range(-0.6, 1.0), rng.randf_range(-1.6, 1.6))
-			mi.position = cp + off - Vector3(0, 1.0, 0)
-			mi.rotation = Vector3(rng.randf_range(-1.1, 0.2), rng.randf() * TAU, rng.randf_range(-0.5, 0.5))
-			mi.scale = Vector3.ONE * rng.randf_range(0.8, 1.3)
-	# Cipós: hera pendurada dos galhos.
-	var hm := cartao(1.0, 1.0)
+			var xf := _xf(cp + off - Vector3(0, 1.0, 0), Vector3(rng.randf_range(-1.1, 0.2), rng.randf() * TAU, rng.randf_range(-0.5, 0.5)), Vector3.ONE * rng.randf_range(0.8, 1.3))
+			lote.add(malha("copa"), mat("copa") if k % 3 else mat("copa_escura"), gxf * xf)
 	for k in cipos:
 		var cp: Vector3 = copa_pts[rng.randi_range(0, copa_pts.size() - 1)]
-		var len := rng.randf_range(5.0, cp.y - 1.5)
-		var mi := _mi(t, hm, mat("hera"))
-		mi.position = cp + Vector3(rng.randf_range(-1, 1), -len - 0.5, rng.randf_range(-1, 1))
-		mi.scale = Vector3(1.0, len, 1.0)
-		mi.rotation.y = rng.randf() * TAU
-	solid_cylinder(t, Vector3.ZERO, raio * 1.25, 4.0)
+		var len := rng.randf_range(5.0, maxf(5.5, cp.y - 1.5))
+		var xf := _xf(cp + Vector3(rng.randf_range(-1, 1), -len - 0.5, rng.randf_range(-1, 1)), Vector3(0, rng.randf() * TAU, 0), Vector3(1.0, len, 1.0))
+		lote.add(malha("hera"), mat("hera"), gxf * xf, false)
+	if colide:
+		solid_cylinder(t, Vector3.ZERO, raio * 1.25, 4.0)
 	return t
 
 
-## Palmeira fina (açaí): estipe liso e coroa de folhas de samambaia longas.
-static func palmeira(parent: Node3D, pos: Vector3, altura: float = 9.0, seed: int = 0) -> Node3D:
+## Palmeira fina (açaí): estipe liso e coroa de folhas longas.
+static func palmeira(parent: Node3D, lote: Lote, pos: Vector3, altura: float = 9.0, seed: int = 0, colide: bool = true) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var t := Node3D.new()
-	t.position = pos
-	parent.add_child(t)
 	var pts := PackedVector3Array()
 	var ra := PackedFloat32Array()
 	var bend := Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized() * altura * 0.08
 	for i in 9:
 		var f := i / 8.0
-		pts.append(Vector3(0, altura * f, 0) + bend * f * f)
+		pts.append(pos + Vector3(0, altura * f, 0) + bend * f * f)
 		ra.append(0.14 * (1.0 - 0.3 * f))
-	_mi(t, sweep(pts, ra, ra, 8, 0.03, seed, 1.0, 0.8), mat("casca_clara"))
-	var fm := folha_mesh(1.0, 3.2, 0.55, 0.05, 8)
+	_mi(parent, sweep(pts, ra, ra, 8, 0.03, seed, 1.0, 0.8), mat("casca_clara"))
 	for k in 9:
-		var mi := _mi(t, fm, mat("samambaia"))
-		mi.position = pts[8]
-		mi.rotation = Vector3(rng.randf_range(-0.5, 0.1), TAU * k / 9.0 + rng.randf_range(-0.2, 0.2), 0)
-	solid_cylinder(t, Vector3.ZERO, 0.25, 3.0)
-	return t
+		lote.add(malha("palma"), mat("samambaia"), _xf(pts[8], Vector3(rng.randf_range(-0.5, 0.1), TAU * k / 9.0 + rng.randf_range(-0.2, 0.2), 0)))
+	if colide:
+		solid_cylinder(parent, pos, 0.25, 3.0)
 
 
 # ================================================================ plantas
 
-static func monstera(parent: Node3D, pos: Vector3, escala: float = 1.0, seed: int = 0) -> Node3D:
+static func monstera(lote: Lote, pos: Vector3, escala: float = 1.0, seed: int = 0) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var t := Node3D.new()
-	t.position = pos
-	t.scale = Vector3.ONE * escala
-	parent.add_child(t)
-	var lm := folha_mesh(0.9, 0.95, 0.25, 0.1, 6)
 	for k in rng.randi_range(5, 8):
 		var ang := TAU * k / 7.0 + rng.randf_range(-0.3, 0.3)
 		var dir := Vector3(cos(ang), 0, sin(ang))
-		var L := rng.randf_range(0.6, 1.1)
-		var tip := dir * L * 0.6 + Vector3(0, L, 0)
-		var pp := PackedVector3Array([Vector3.ZERO, dir * 0.1 + Vector3(0, L * 0.6, 0), tip])
-		var pr := PackedFloat32Array([0.025, 0.02, 0.015])
-		_mi(t, sweep(pp, pr, pr, 5), mat("caule"))
-		var mi := _mi(t, lm, mat("monstera"))
-		mi.position = tip
-		mi.rotation = Vector3(rng.randf_range(-0.6, -0.1), -ang - PI * 0.5, rng.randf_range(-0.3, 0.3))
-	return t
+		var L := rng.randf_range(0.6, 1.1) * escala
+		var tip := pos + dir * L * 0.6 + Vector3(0, L, 0)
+		lote.add(malha("caule"), mat("caule"), _caule_xf(pos, tip, 0.025 * escala), false)
+		lote.add(malha("monstera"), mat("monstera"), _xf(tip, Vector3(rng.randf_range(-0.6, -0.1), -ang - PI * 0.5, rng.randf_range(-0.3, 0.3)), Vector3.ONE * escala))
 
 
-static func bananeira(parent: Node3D, pos: Vector3, altura: float = 3.0, seed: int = 0) -> Node3D:
+static func bananeira(parent: Node3D, lote: Lote, pos: Vector3, altura: float = 3.0, seed: int = 0, colide: bool = true) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var t := Node3D.new()
-	t.position = pos
-	parent.add_child(t)
-	var pts := PackedVector3Array()
-	var ra := PackedFloat32Array()
-	for i in 5:
-		var f := i / 4.0
-		pts.append(Vector3(0, altura * f, 0))
-		ra.append(0.16 * (1.0 - 0.35 * f))
-	_mi(t, sweep(pts, ra, ra, 8, 0.05, seed, 1.0, 1.0), mat("caule"))
-	var lm := folha_mesh(0.7, 2.2, 0.6, 0.08, 8)
+	var top := pos + Vector3(rng.randf_range(-0.2, 0.2), altura, rng.randf_range(-0.2, 0.2))
+	lote.add(malha("caule"), mat("caule"), _caule_xf(pos, top, 0.17))
 	for k in 7:
-		var mi := _mi(t, lm, mat("bananeira"))
-		mi.position = pts[4] - Vector3(0, rng.randf_range(0, 0.3), 0)
-		mi.rotation = Vector3(rng.randf_range(-0.9, -0.3), TAU * k / 7.0 + rng.randf_range(-0.3, 0.3), rng.randf_range(-0.2, 0.2))
-	solid_cylinder(t, Vector3.ZERO, 0.22, 2.0)
-	return t
+		lote.add(malha("bananeira"), mat("bananeira"), _xf(top - Vector3(0, rng.randf_range(0, 0.3), 0), Vector3(rng.randf_range(-0.9, -0.3), TAU * k / 7.0 + rng.randf_range(-0.3, 0.3), rng.randf_range(-0.2, 0.2))))
+	if colide:
+		solid_cylinder(parent, pos, 0.22, 2.0)
 
 
-static func samambaia(parent: Node3D, pos: Vector3, escala: float = 1.0, seed: int = 0) -> Node3D:
+static func samambaia(lote: Lote, pos: Vector3, escala: float = 1.0, seed: int = 0) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var t := Node3D.new()
-	t.position = pos
-	t.scale = Vector3.ONE * escala
-	parent.add_child(t)
-	var lm := folha_mesh(0.42, 1.3, 0.55, 0.06, 7)
 	for k in 12:
-		var mi := _mi(t, lm, mat("samambaia"))
-		mi.position = Vector3(0, 0.05, 0)
-		mi.rotation = Vector3(rng.randf_range(-1.1, -0.5), TAU * k / 12.0 + rng.randf_range(-0.2, 0.2), rng.randf_range(-0.2, 0.2))
-	return t
+		lote.add(malha("samambaia"), mat("samambaia"), _xf(pos + Vector3(0, 0.05, 0), Vector3(rng.randf_range(-1.1, -0.5), TAU * k / 12.0 + rng.randf_range(-0.2, 0.2), rng.randf_range(-0.2, 0.2)), Vector3.ONE * escala), escala > 0.9)
 
 
-static func capim(parent: Node3D, pos: Vector3, escala: float = 1.0, seed: int = 0) -> Node3D:
+static func capim(lote: Lote, pos: Vector3, escala: float = 1.0, seed: int = 0) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var t := Node3D.new()
-	t.position = pos
-	parent.add_child(t)
-	var cm := cartao(0.9 * escala, 0.7 * escala)
 	for k in 3:
-		var mi := _mi(t, cm, mat("capim"))
-		mi.rotation.y = PI * k / 3.0 + rng.randf_range(-0.2, 0.2)
-	return t
+		lote.add(malha("capim"), mat("capim"), _xf(pos, Vector3(0, PI * k / 3.0 + rng.randf_range(-0.2, 0.2), 0), Vector3.ONE * escala), false)
+
+
+## Teto de copa: cartões deitados lá no alto, filtram o sol em manchas.
+static func copa_teto(lote: Lote, pos: Vector3, rng: RandomNumberGenerator) -> void:
+	lote.add(malha("copa_teto"), mat("copa") if rng.randf() < 0.66 else mat("copa_escura"), _xf(pos, Vector3(-PI * 0.5 + rng.randf_range(-0.6, 0.6), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))))
 
 
 # ================================================================ pedras e ruínas
@@ -600,11 +662,16 @@ static func raizes_arrancadas(root: Node3D, center: Vector3, normal: Vector3, ra
 		_mi(root, sweep(pts, rr, rr, 6, 0.1, seed + k), mat("tronco_caido"))
 
 
+## Samambaias por cima (como nós próprios: o tronco se mexe ao ser cortado).
 static func folhas_no_tronco(root: Node3D, x0: float, x1: float, raio: float, seed: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	for k in 3:
-		samambaia(root, Vector3(rng.randf_range(x0 + 0.5, x1 - 0.5), raio * 0.8, rng.randf_range(-0.2, 0.2)), 0.6, seed + k)
+		var base := Vector3(rng.randf_range(x0 + 0.5, x1 - 0.5), raio * 0.8, rng.randf_range(-0.2, 0.2))
+		for j in 9:
+			var mi := _mi(root, malha("samambaia"), mat("samambaia"), base)
+			mi.rotation = Vector3(rng.randf_range(-1.1, -0.5), TAU * j / 9.0, 0)
+			mi.scale = Vector3.ONE * 0.6
 	# galho quebrado
 	var x := rng.randf_range(x0 + 1.0, x1 - 1.0)
 	var bp := PackedVector3Array([Vector3(x, raio * 0.6, 0), Vector3(x + 0.3, raio + 0.6, -0.3), Vector3(x + 0.4, raio + 1.1, -0.6)])
@@ -696,14 +763,18 @@ static func caixa_ferro(parent: Node3D, pos: Vector3, yaw: float = 0.0) -> Node3
 	dob.height = 0.45
 	for hy in [0.7, H - 0.7]:
 		_mi(t, dob, escuro, Vector3(-W * 0.5 - 0.02, y0 + hy, -D * 0.5 - 0.02))
-	# correntes cruzadas na frente presas em estacas, com cadeado
-	corrente(t, Vector3(-W * 0.5 - 0.9, 0.2, -D * 0.5 - 0.7), Vector3(0.15, y0 + 1.05, -D * 0.5 - 0.12), 0.45)
-	corrente(t, Vector3(W * 0.5 + 0.9, 0.2, -D * 0.5 - 0.7), Vector3(-0.15, y0 + 1.05, -D * 0.5 - 0.12), 0.45)
-	corrente(t, Vector3(-W * 0.5 - 0.9, 0.2, -D * 0.5 - 0.7), Vector3(W * 0.5 + 0.9, 0.2, -D * 0.5 - 0.7), 0.1, Vector3(0, y0 + 2.2, -D * 0.5 - 0.15))
+	# correntes cruzadas na frente presas em estacas, com cadeado (tudo no
+	# nó "Trava", que cai quando o Feixe corta o cadeado)
+	var trava := Node3D.new()
+	trava.name = "Trava"
+	t.add_child(trava)
+	corrente(trava, Vector3(-W * 0.5 - 0.9, 0.2, -D * 0.5 - 0.7), Vector3(0.15, y0 + 1.05, -D * 0.5 - 0.12), 0.45)
+	corrente(trava, Vector3(W * 0.5 + 0.9, 0.2, -D * 0.5 - 0.7), Vector3(-0.15, y0 + 1.05, -D * 0.5 - 0.12), 0.45)
+	corrente(trava, Vector3(-W * 0.5 - 0.9, 0.2, -D * 0.5 - 0.7), Vector3(W * 0.5 + 0.9, 0.2, -D * 0.5 - 0.7), 0.1, Vector3(0, y0 + 2.2, -D * 0.5 - 0.15))
 	for sx in [-1, 1]:
 		var est := caixa_chanfrada(Vector3(0.18, 0.7, 0.18), 0.04, 1)
-		_mi(t, est, escuro, Vector3(sx * (W * 0.5 + 0.9), 0.2, -D * 0.5 - 0.7))
-	cadeado(t, Vector3(0, y0 + 0.95, -D * 0.5 - 0.2))
+		_mi(trava, est, escuro, Vector3(sx * (W * 0.5 + 0.9), 0.2, -D * 0.5 - 0.7))
+	cadeado(trava, Vector3(0, y0 + 0.95, -D * 0.5 - 0.2))
 	return t
 
 
@@ -757,7 +828,8 @@ static func corrente(parent: Node3D, a: Vector3, b: Vector3, sag: float = 0.3, v
 
 
 static func cadeado(parent: Node3D, pos: Vector3) -> void:
-	_mi(parent, caixa_chanfrada(Vector3(0.32, 0.36, 0.14), 0.05, 1), mat("ferro_escuro"), pos)
+	var corpo := _mi(parent, caixa_chanfrada(Vector3(0.32, 0.36, 0.14), 0.05, 1), mat("ferro_escuro"), pos)
+	corpo.name = "Cadeado"
 	var arco := TorusMesh.new()
 	arco.inner_radius = 0.09
 	arco.outer_radius = 0.13

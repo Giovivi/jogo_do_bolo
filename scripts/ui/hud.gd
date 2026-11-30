@@ -284,7 +284,7 @@ func _build_pause() -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	panel.add_child(col)
-	var where := "Posto Vigia-01" if Game.mode == "fase" else "Escola"
+	var where := Game.mission_name() if Game.mode == "fase" else "Escola"
 	col.add_child(UIStyle.title(where, 38, UIStyle.LAMP))
 	var obj := UIStyle.label("", 26, UIStyle.PAPER, 0)
 	obj.name = "Objetivo"
@@ -429,7 +429,7 @@ func show_results(rescued: String = "", new_record: bool = false) -> void:
 		["Baús encontrados", "%d/%d" % [Game.chests_opened, Game.chests_total]],
 	]
 	var headline := "%s entrou para o grupo" % rescued if rescued != "" else "Missão cumprida"
-	_end_screen = _build_end(true, "Missão cumprida · Posto Vigia-01", headline, rows, rescued)
+	_end_screen = _build_end(true, "Missão cumprida · " + Game.mission_name(), headline, rows, rescued)
 	_root.add_child(_end_screen)
 
 
@@ -535,7 +535,7 @@ func _update_party() -> void:
 			bar.dim = not h.in_party
 			_react(h, por)
 			if not h.in_party:
-				tag.text = "PRESO NA CELA"
+				tag.text = "PRESA NA CAIXA" if Game.mission == "selva" else "PRESO NA CELA"
 			elif h.is_dead:
 				tag.text = "CAÍDO"
 			else:
