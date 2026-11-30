@@ -18,6 +18,8 @@ var model: FenixModel
 ## Forma Fênix: segundos que faltam (0 = forma humana).
 var form_time: float = 0.0
 var form: PhoenixForm
+var aura: HealAura
+var _aura_tick: float = 0.0
 ## Fogo no chão que queima inimigos: [posição, raio, dano por s, tempo que falta].
 var _burns: Array = []
 var _burn_tick: float = 0.0
@@ -64,6 +66,8 @@ func _physics_process(delta: float) -> void:
 		special = stats.special_max * form_time / _fx().form_duration
 		if form_time <= 0.0:
 			exit_form()
+		else:
+			_tick_aura(delta)
 	super._physics_process(delta)
 
 
@@ -299,6 +303,11 @@ func enter_form() -> void:
 		form = PhoenixForm.new()
 		form.hero = self
 		visual.add_child(form)
+	if aura == null:
+		aura = HealAura.new()
+		aura.radius = s.aura_radius
+		add_child(aura)
+	_aura_tick = s.aura_tick
 	if controlled:
 		Game.message("Forma Fênix! Clique, Q e E mudaram por %d s." % int(s.form_duration), 2.5)
 
@@ -311,9 +320,43 @@ func exit_form() -> void:
 	if form != null:
 		form.queue_free()
 		form = null
+	_remove_aura()
 	model.visible = true
 	if not is_dead:
 		Game.flash_ring(global_position, 1.6, Color(0.4, 0.7, 1.0, 0.8), 0.4)
+
+
+func _remove_aura() -> void:
+	if aura == null:
+		return
+	var old := aura
+	aura = null
+	var tw := old.create_tween()
+	tw.tween_property(old, "fade", 0.0, 0.4)
+	tw.tween_callback(old.queue_free)
+
+
+## Aura de Cura: a cada pulso cura o Fênix e os heróis do grupo dentro do
+## círculo. Não reanima quem está caído.
+func _tick_aura(delta: float) -> void:
+	_aura_tick -= delta
+	if _aura_tick > 0.0 or Game.party == null:
+		return
+	var s := _fx()
+	_aura_tick += s.aura_tick
+	var amount := s.aura_heal_per_second * s.aura_tick
+	if aura != null:
+		aura.pulse()
+	for h in Game.party.living_heroes():
+		if Game.flat_distance(h.global_position, global_position) > s.aura_radius + h.body_radius:
+			continue
+		if absf(h.global_position.y - global_position.y) > 2.5:
+			continue
+		var before := h.health
+		h.heal(amount)
+		var gained := h.health - before
+		if gained > 0.05:
+			Game.float_mark(h.global_position, "+%d" % roundi(gained), Color(0.55, 1.0, 0.6))
 
 
 ## Durante a forma, a barra do especial não enche (ela mostra o tempo).
