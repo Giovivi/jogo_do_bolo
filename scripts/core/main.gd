@@ -162,6 +162,8 @@ func _on_run_completed() -> void:
 		return
 	Game.run_finished = true
 	Game.progress["runs"] = int(Game.progress["runs"]) + 1
+	# Libera a próxima missão da mesa do mapa (MesaMapa.ORDER).
+	Game.progress["concluida_" + Game.mission] = true
 	var best: float = Game.progress.get(Game.mission_key("best_time"), -1.0)
 	var new_record := best < 0.0 or Game.run_time < best
 	if new_record:
