@@ -42,6 +42,12 @@ var _pitch: float = 0.0
 var _since_mouse: float = 999.0
 var _arm: float = 0.0
 
+# Zoom da roda do mouse: distância escolhida e a que a câmera usa agora
+# (desliza até a escolhida). Vale nas duas câmeras e não muda com a sala
+# nem com a troca de herói.
+var _wheel_goal: float = 0.0
+var _wheel_dist: float = 0.0
+
 
 func _ready() -> void:
 	# Roda pausado também, para soltar o cursor nos menus.
@@ -67,6 +73,8 @@ func _ready() -> void:
 		camera.near = 0.05
 		_pitch = deg_to_rad(-r.behind_pitch_degrees)
 		_arm = r.behind_distance
+	_wheel_goal = r.behind_distance
+	_wheel_dist = _wheel_goal
 	add_child(camera)
 	camera.current = true
 	Game.camera = camera
@@ -102,6 +110,7 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	_shake_time = maxf(0.0, _shake_time - delta)
+	_tick_wheel(delta)
 	if target == null or not is_instance_valid(target):
 		return
 	if behind:
@@ -215,13 +224,13 @@ func _update_aim_offset(delta: float) -> void:
 func _place() -> void:
 	var r := Game.rules
 	var b := camera.global_transform.basis
-	var d: float = distance * _zoom
+	var d: float = distance * _zoom * _wheel_factor()
 	# Altura visível no plano do herói, para pôr o herói a ~30% de baixo.
 	var view_h: float = r.camera_view_height
 	if camera.projection == Camera3D.PROJECTION_PERSPECTIVE:
 		view_h = 2.0 * d * tan(deg_to_rad(camera.fov) * 0.5)
 	else:
-		camera.size = r.camera_view_height * _zoom
+		camera.size = r.camera_view_height * _zoom * _wheel_factor()
 		view_h = camera.size
 	var lift: Vector3 = b.y * view_h * (0.5 - r.camera_hero_screen_fraction)
 	var offset := Vector3.ZERO
@@ -271,6 +280,21 @@ func _exit_tree() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## A roda aproxima e afasta. Fica em _input para o HUD não engolir o
+## evento; nos menus (jogo pausado) a roda é deles.
+func _input(event: InputEvent) -> void:
+	if get_tree().paused:
+		return
+	var mb := event as InputEventMouseButton
+	if mb == null or not mb.pressed:
+		return
+	var step: float = Game.rules.zoom_step * maxf(mb.factor, 1.0)
+	if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+		zoom_by(-step)
+	elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		zoom_by(step)
+
+
 ## O mouse gira a câmera em volta do herói.
 func _unhandled_input(event: InputEvent) -> void:
 	if not behind or get_tree().paused:
@@ -281,6 +305,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		_yaw -= mm.relative.x * k
 		_pitch = clampf(_pitch - mm.relative.y * k, deg_to_rad(-60.0), deg_to_rad(25.0))
 		_since_mouse = 0.0
+
+
+## Muda a distância escolhida (negativo aproxima), dentro dos limites.
+func zoom_by(meters: float) -> void:
+	var r := Game.rules
+	_wheel_goal = clampf(_wheel_goal + meters, r.zoom_min_distance, r.zoom_max_distance)
+
+
+func _tick_wheel(delta: float) -> void:
+	var t: float = maxf(Game.rules.zoom_smooth_time, 0.01)
+	# ~95% do caminho em zoom_smooth_time segundos.
+	_wheel_dist = lerpf(_wheel_dist, _wheel_goal, 1.0 - exp(-3.0 * delta / t))
+	if absf(_wheel_dist - _wheel_goal) < 0.001:
+		_wheel_dist = _wheel_goal
+
+
+## Câmera de cima: a roda escala a distância na mesma proporção.
+func _wheel_factor() -> float:
+	return _wheel_dist / maxf(Game.rules.behind_distance, 0.01)
 
 
 ## Para testes e pranchas: gira a câmera como se o mouse tivesse girado.
@@ -335,11 +378,14 @@ func _place_behind(delta: float) -> void:
 		side = maxf(0.0, pivot.distance_to(side_hit["position"]) - 0.3)
 	pivot += basis.x * side
 	# Parede atrás: a câmera chega mais perto do herói (entra rápido, sai devagar).
-	var want := r.behind_distance
+	var want := _wheel_dist
 	var hit := Game.raycast_world(pivot, pivot + back * (want + 0.3), CAMERA_MASK)
 	if not hit.is_empty():
 		want = maxf(0.6, pivot.distance_to(hit["position"]) - 0.3)
-	if want < _arm or delta >= 1.0:
+	# Sem parede e já na distância da roda: segue o zoom direto (ele já é
+	# suave); a volta lenta fica só para quando a parede sai de trás.
+	var free := hit.is_empty() and _arm >= _wheel_dist - 0.6
+	if want < _arm or delta >= 1.0 or free:
 		_arm = want
 	else:
 		_arm = lerpf(_arm, want, 1.0 - exp(-3.0 * delta))
