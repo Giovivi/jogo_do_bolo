@@ -27,6 +27,8 @@ const F1 := 4.25           # piso do 1º andar (acabamento de 3 cm)
 const TETO1 := 7.65        # teto do 1º andar = fundo da cobertura
 const TOPO := 7.95         # topo da cobertura e das paredes externas
 const PLATIBANDA := 8.85   # mureta das alas do meio
+## Pés do herói acima disto: está no 1º andar (dicas e avisos por andar).
+const ANDAR_1 := 2.6
 
 const EXT := 0.3           # meia espessura da parede externa
 const INT := 0.125         # meia espessura da parede interna
@@ -259,7 +261,9 @@ func _porta(axis: String, fixo: float, t: float, u0: float, u1: float, y: float,
 	var h := {"simples": 2.2, "dupla": 2.4, "arco": 2.8, "portao": 3.0, "pregada": 2.2, "blindada": 2.3}[tipo] as float
 	if tipo == "simples" or tipo == "dupla":
 		var w := (u1 - u0) if tipo == "simples" else (u1 - u0) * 0.5
-		var hinges := [u0] if tipo == "simples" else [u0, u1 - 0.05]
+		# Dobradiça fora do vão: a folha aberta encosta no batente e não come
+		# a largura da passagem.
+		var hinges := [u0 - 0.05] if tipo == "simples" else [u0 - 0.05, u1]
 		for hu in hinges:
 			var f0: float = fixo + lado * t
 			var f1: float = f0 + lado * (w - 0.02)
@@ -390,21 +394,21 @@ func _build_terreo(_parent: Node3D) -> void:
 	var y1 := TETO0
 	# Ala oeste.
 	_parede("z", 10.0, -2.0, 12.0, y0, y1, INT, r, [_porta("z", 10.0, INT, 5.25, 7.25, B, "dupla", -1.0)])
-	_parede("x", 5.0, 9.875, 30.125, y0, y1, INT, r, [_porta("x", 5.0, INT, 13.5, 14.7, B, "simples", -1.0), _porta("x", 5.0, INT, 24.5, 25.7, B, "simples", -1.0)])
-	_parede("x", 7.5, 9.875, 30.125, y0, y1, INT, M["reboco_tijolo"], [_porta("x", 7.5, INT, 15.5, 16.5, B, "simples", 1.0), _porta("x", 7.5, INT, 25.0, 26.0, B, "pregada")])
+	_parede("x", 5.0, 9.875, 30.125, y0, y1, INT, r, [_porta("x", 5.0, INT, 13.4, 14.8, B, "simples", -1.0), _porta("x", 5.0, INT, 24.4, 25.8, B, "simples", -1.0)])
+	_parede("x", 7.5, 9.875, 30.125, y0, y1, INT, M["reboco_tijolo"], [_porta("x", 7.5, INT, 15.3, 16.7, B, "simples", 1.0), _porta("x", 7.5, INT, 25.0, 26.0, B, "pregada")])
 	_parede("z", 20.0, 7.5, 12.0, y0, y1, INT, r)
 	_parede("z", 30.0, -2.0, 12.0, y0, y1, INT, r, [_porta("z", 30.0, INT, 5.2, 7.3, B, "arco")])
 	# Corpo central: arquivo | missões | lavabo, e o saguão.
-	_parede("x", 4.0, 29.875, 50.125, y0, y1, INT, r, [_porta("x", 4.0, INT, 38.5, 41.5, B, "dupla", -1.0), _porta("x", 4.0, INT, 47.6, 48.5, B, "simples", -1.0)])
-	_parede("z", 33.0, -5.0, 4.0, y0, y1, INT, r, [_porta("z", 33.0, INT, 1.8, 2.8, B, "simples", -1.0)])
+	_parede("x", 4.0, 29.875, 50.125, y0, y1, INT, r, [_porta("x", 4.0, INT, 38.5, 41.5, B, "dupla", -1.0), _porta("x", 4.0, INT, 47.6, 49.0, B, "simples", -1.0)])
+	_parede("z", 33.0, -5.0, 4.0, y0, y1, INT, r, [_porta("z", 33.0, INT, 1.5, 2.9, B, "simples", -1.0)])
 	_parede("z", 47.0, -5.0, 4.0, y0, y1, INT, r)
 	# Ala leste.
 	_parede("z", 50.0, -2.0, 12.0, y0, y1, INT, r, [_porta("z", 50.0, INT, 5.2, 7.3, B, "arco")])
-	_parede("x", 5.0, 49.875, 70.125, y0, y1, INT, r, [_porta("x", 5.0, INT, 55.0, 56.2, B, "simples", -1.0), _porta("x", 5.0, INT, 65.5, 66.5, B, "simples", -1.0)])
-	_parede("x", 7.5, 49.875, 70.125, y0, y1, INT, M["reboco_tijolo"], [_porta("x", 7.5, INT, 54.5, 55.5, B, "blindada"), _porta("x", 7.5, INT, 64.0, 65.0, B, "simples", 1.0)])
+	_parede("x", 5.0, 49.875, 70.125, y0, y1, INT, r, [_porta("x", 5.0, INT, 54.9, 56.3, B, "simples", -1.0), _porta("x", 5.0, INT, 65.3, 66.7, B, "simples", -1.0)])
+	_parede("x", 7.5, 49.875, 70.125, y0, y1, INT, M["reboco_tijolo"], [_porta("x", 7.5, INT, 54.5, 55.5, B, "blindada"), _porta("x", 7.5, INT, 63.8, 65.2, B, "simples", 1.0)])
 	_parede("z", 62.0, -2.0, 5.0, y0, y1, INT, r, [[0.0, 1.6, B + 0.9, B + 1.9]])
 	_parede("z", 60.0, 7.5, 12.0, y0, y1, INT, r)
-	_parede("z", 70.0, -2.0, 12.0, y0, y1, INT, r, [_porta("z", 70.0, INT, 5.25, 7.25, B, "dupla", 1.0), _porta("z", 70.0, INT, 9.2, 10.2, B, "simples", 1.0)])
+	_parede("z", 70.0, -2.0, 12.0, y0, y1, INT, r, [_porta("z", 70.0, INT, 5.25, 7.25, B, "dupla", 1.0), _porta("z", 70.0, INT, 9.0, 10.4, B, "simples", 1.0)])
 
 
 # ================================================================ 1º andar
@@ -417,9 +421,9 @@ func _build_primeiro(_parent: Node3D) -> void:
 	_parede("z", 10.0, -2.0, 12.0, y0, y1, INT, M["reboco_tijolo"], [_porta("z", 10.0, INT, 5.3, 7.2, F1, "pregada")])
 	var dv: Array = []
 	for x in [10.0, 15.0, 20.0, 25.0]:
-		dv.append(_porta("x", 5.0, INT, x + 3.4, x + 4.35, F1, "simples", -1.0))
+		dv.append(_porta("x", 5.0, INT, x + 3.1, x + 4.5, F1, "simples", -1.0))
 	_parede("x", 5.0, 9.875, 30.125, y0, y1, INT, r, dv)
-	_parede("x", 7.5, 9.875, 30.125, y0, y1, INT, r, [_porta("x", 7.5, INT, 14.2, 15.2, F1, "simples", 1.0), _porta("x", 7.5, INT, 27.6, 28.6, F1, "simples", 1.0)])
+	_parede("x", 7.5, 9.875, 30.125, y0, y1, INT, r, [_porta("x", 7.5, INT, 14.0, 15.4, F1, "simples", 1.0), _porta("x", 7.5, INT, 27.4, 28.8, F1, "simples", 1.0)])
 	for x in [15.0, 20.0, 25.0]:
 		_parede("z", x, -2.0, 5.0, y0, y1, INT, r)
 	_parede("z", 22.0, 7.5, 12.0, y0, y1, INT, r)
@@ -430,9 +434,9 @@ func _build_primeiro(_parent: Node3D) -> void:
 	_parede("z", 50.0, -2.0, 12.0, y0, y1, INT, r, [_porta("z", 50.0, INT, 5.2, 7.3, F1, "arco")])
 	dv = []
 	for x in [50.0, 55.0, 60.0, 65.0]:
-		dv.append(_porta("x", 5.0, INT, x + 3.4, x + 4.35, F1, "simples", -1.0))
+		dv.append(_porta("x", 5.0, INT, x + 3.1, x + 4.5, F1, "simples", -1.0))
 	_parede("x", 5.0, 49.875, 70.125, y0, y1, INT, r, dv)
-	_parede("x", 7.5, 49.875, 70.125, y0, y1, INT, r, [_porta("x", 7.5, INT, 51.4, 52.4, F1, "simples", 1.0), _porta("x", 7.5, INT, 63.2, 64.2, F1, "simples", 1.0)])
+	_parede("x", 7.5, 49.875, 70.125, y0, y1, INT, r, [_porta("x", 7.5, INT, 51.2, 52.6, F1, "simples", 1.0), _porta("x", 7.5, INT, 63.0, 64.4, F1, "simples", 1.0)])
 	for x in [55.0, 60.0, 65.0]:
 		_parede("z", x, -2.0, 5.0, y0, y1, INT, r)
 	_parede("z", 58.0, 7.5, 12.0, y0, y1, INT, r)
@@ -627,7 +631,7 @@ func _build_saguao(parent: Node3D) -> void:
 	_luz(Vector3(40, F1 + 2.6, 6.0), 1.2, 7.0)
 	_placa("SALA DE MISSÕES", Vector3(40, B + 2.85, 4.14), 0.0)
 	_placa("BIBLIOTECA", Vector3(40, F1 + 2.65, 4.14), 0.0)
-	_hint(Rect2(30.5, 8, 19, 13.5), "O saguão. A Sala de Missões fica no fundo; as escadas levam aos dormitórios.")
+	_hint(Rect2(30.5, 8, 19, 13.5), "O saguão. A Sala de Missões fica no fundo; as escadas levam aos dormitórios.", -INF, ANDAR_1 - 1.5)
 
 
 func _placa(texto: String, pos: Vector3, yaw: float) -> void:
@@ -690,7 +694,7 @@ func _build_salas(parent: Node3D) -> void:
 	# Portas pregadas: aviso ao usar F.
 	_pregada(Vector3(25.5, B, 6.6), "A porta está pregada. Precisa de muita força para abrir.")
 	_pregada(Vector3(11.0, F1, 6.25), "A porta está pregada. Lá dentro o telhado desabou.")
-	_hint(Rect2(10.5, 5, 19, 2.5), "Corredor oeste: treino, vestiário e enfermaria.")
+	_hint(Rect2(10.5, 5, 19, 2.5), "Corredor oeste: treino, vestiário e enfermaria.", -INF, ANDAR_1)
 
 
 ## Tábuas pregadas no vão da porta: bloqueiam e explicam.
@@ -726,7 +730,7 @@ func _build_missoes(parent: Node3D) -> void:
 	Look.piece(parent, Look.blob(0.06), Look.glow(Color(1.0, 0.3, 0.2), 2.0), Vector3(46.2, B + 1.06, 1.4))
 	Look.piece(parent, Look.box(Vector3(1.6, 1.0, 0.04)), Look.surface(Color(0.12, 0.25, 0.45), {"variation": 0.3}), Vector3(44.5, B + 2.0, -4.66))
 	_mapa.lamp = _lamp(Vector3(40, TETO0 - 0.9, -0.6), 1.2)
-	_hint(Rect2(33.5, -4.5, 13, 8), "Sala de Missões. Use F na mesa para escolher a missão.")
+	_hint(Rect2(33.5, -4.5, 13, 8), "Sala de Missões. Use F na mesa para escolher a missão.", -INF, ANDAR_1)
 
 
 func _lamp(pos: Vector3, energy: float = 1.6) -> OmniLight3D:
@@ -808,9 +812,9 @@ func _build_laboratorio(parent: Node3D) -> void:
 		_lab_door.setup(Vector3(1.0, 2.3, 0.32), Color(0.55, 0.6, 0.65))
 		_lab_door.opened_door.connect(_on_lab_opened)
 		if Game.progress.get("feixe", false):
-			_hint(Rect2(53, 5, 4, 2.5), "A porta blindada do laboratório. Troque para o Feixe e segure Q para cortar.")
+			_hint(Rect2(53, 5, 4, 2.5), "A porta blindada do laboratório. Troque para o Feixe e segure Q para cortar.", -INF, ANDAR_1)
 		else:
-			_hint(Rect2(53, 5, 4, 2.5), "Porta blindada do laboratório. Alguém que corte aço poderia abrir.")
+			_hint(Rect2(53, 5, 4, 2.5), "Porta blindada do laboratório. Alguém que corte aço poderia abrir.", -INF, ANDAR_1)
 	_placa("LABORATÓRIO", Vector3(55.0, B + 2.6, 7.36), 180.0)
 
 
@@ -867,7 +871,7 @@ func _build_dormitorios(parent: Node3D) -> void:
 		_luz(Vector3(p.x, TETO1 - 0.4, p.z), 1.0, 7.0)
 	for x in [15.0, 25.0, 55.0, 65.0]:
 		_luz(Vector3(x, TETO1 - 0.4, 6.25), 0.8, 5.5)
-	_hint(Rect2(30.5, 4.2, 19, 3.6), "A galeria. Dormitórios nas duas alas; a biblioteca fica atrás.")
+	_hint(Rect2(30.5, 4.2, 19, 3.6), "A galeria. Dormitórios nas duas alas; a biblioteca fica atrás.", ANDAR_1)
 
 
 # ================================================================ garagem
