@@ -428,6 +428,10 @@ func add_special(amount: float) -> void:
 	special = minf(stats.special_max, special + amount)
 
 
+## Som de "ferido" deste herói (a Mistral usa voz feminina).
+var hurt_sfx: String = "heroi_ferido"
+
+
 ## Toca um efeito na posição do herói (3D).
 func sfx(sound: String, volume_db: float = 0.0, min_gap: float = 0.05) -> Node:
 	return Sfx.play(sound, global_position + Vector3(0, 1.0, 0), volume_db, 0.04, min_gap)
@@ -489,7 +493,7 @@ func _on_interrupted() -> void:
 func _on_damaged(amount: float, _source: Node) -> void:
 	add_special(amount * stats.special_per_damage_taken)
 	if amount >= 1.0:
-		Sfx.play("heroi_ferido", global_position + Vector3(0, 1.0, 0), -6.0, 0.08, 0.35, 2)
+		Sfx.play(hurt_sfx, global_position + Vector3(0, 1.0, 0), -6.0, 0.08, 0.35, 2)
 	last_combat_time = _time
 
 
